@@ -91,7 +91,7 @@ jobs:
           for abi in arm64-v8a armeabi-v7a x86_64; do
             cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "out/solaris-record-v$NAME-android-$abi.apk"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: out/*
@@ -115,7 +115,7 @@ jobs:
         run: |
           New-Item -ItemType Directory out | Out-Null
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "out/solaris-record-v$env:NAME-windows-x64.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: out/*
@@ -140,7 +140,7 @@ jobs:
         run: |
           mkdir out
           tar -C build/linux/x64/release/bundle -czf "out/solaris-record-v$NAME-linux-x64.tar.gz" .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: out/*
@@ -179,7 +179,7 @@ jobs:
             --app-drop-link 440 180 \
             "out/solaris-record-v$NAME-macos.dmg" \
             stage/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: out/*
@@ -214,7 +214,7 @@ jobs:
           cp -R build/Runner.xcarchive/Products/Applications/Runner.app build/ipa/Payload/
           (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/out/solaris-record-v$NAME-ios-unsigned.ipa" Payload)
           ls -l out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios
           path: out/*
@@ -237,14 +237,14 @@ jobs:
             echo
             cat .github/release-footer.md
           } > "$RUNNER_TEMP/notes.md"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
       - name: Checksums
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: dist/*
           generate_release_notes: true
