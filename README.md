@@ -29,7 +29,7 @@ More screens, in the Material and Mornye styles: [docs/SCREENSHOTS.md](docs/SCRE
 - **Share as an image**: a picture of the overview or one pull type, dark or light, shared or saved. With an option to show the full UID.
 - **Data language**: show item names in another language without touching your stored records.
 - **Updates**: the app tells you when a new release is out and, on Android, installs it from inside the app, with a notification for the download's progress and when it is ready.
-- **Backup**: export and import everything as JSON, and import a [WuWa Tracker](https://wuwatracker.com/) export.
+- **Backup**: export and import everything as JSON, share the backup file, and import a [WuWa Tracker](https://wuwatracker.com/) export. On Android, Windows and Linux you can also pick a folder that Google Drive, OneDrive or Syncthing keeps in sync: the app saves a backup file there after each import and merges the backups of your other devices, without any sign-in.
 - **Quick updates**: the last working link is remembered per account.
 - **Import help**: per-platform guides for finding the link, clipboard prefill, and on Android import by sharing a convene link from another app.
 - **What's new** after an update, plus occasional developer announcements.
