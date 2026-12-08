@@ -42,6 +42,8 @@ dependencies:
   slang_flutter: ^4.19.0
   url_launcher: ^6.3.3
   share_plus: ^13.3.1
+  saf_stream: ^4.1.0
+  saf_util: ^3.3.0
 
 dev_dependencies:
   flutter_test:
