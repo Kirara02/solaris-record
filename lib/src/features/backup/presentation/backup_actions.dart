@@ -1,10 +1,14 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../data/providers.dart';
 import '../../../shared/i18n/gen/strings.g.dart';
@@ -19,16 +23,21 @@ String _stamp(DateTime d) {
   return '${d.year}${two(d.month)}${two(d.day)}';
 }
 
+/// Every account and record as one bundle, stamped with [now].
+Future<BackupBundle> _buildBundle(WidgetRef ref, DateTime now) async {
+  final version = (await PackageInfo.fromPlatform()).version;
+  return ref
+      .read(conveneRepositoryProvider)
+      .exportBundle(now: now, appVersion: version);
+}
+
 /// Writes every account and record to a JSON file chosen by the user.
 Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
   final t = context.t;
   final messenger = ScaffoldMessenger.of(context);
   try {
     final now = DateTime.now();
-    final version = (await PackageInfo.fromPlatform()).version;
-    final bundle = await ref
-        .read(conveneRepositoryProvider)
-        .exportBundle(now: now, appVersion: version);
+    final bundle = await _buildBundle(ref, now);
     if (bundle.accounts.isEmpty) {
       messenger.showMessage(t.data.exportEmpty);
       return;
@@ -47,6 +56,49 @@ Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
   } on Object catch (e, st) {
     _log.warning('Export failed', e, st);
     messenger.showMessage(t.data.exportFailed);
+  }
+}
+
+/// Whether the system share sheet can take a file on this platform.
+bool get canShareBackup =>
+    !kIsWeb &&
+    (Platform.isAndroid ||
+        Platform.isIOS ||
+        Platform.isMacOS ||
+        Platform.isWindows);
+
+/// Hands the backup file to the system share sheet (Drive, Telegram, mail...).
+/// [origin] anchors the popover on iPad and macOS.
+Future<void> shareBackup(
+  BuildContext context,
+  WidgetRef ref, {
+  Rect? origin,
+}) async {
+  final t = context.t;
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final now = DateTime.now();
+    final bundle = await _buildBundle(ref, now);
+    if (bundle.accounts.isEmpty) {
+      messenger.showMessage(t.data.exportEmpty);
+      return;
+    }
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/solaris-record-backup-${_stamp(now)}.json');
+    await file.writeAsBytes(utf8.encode(bundle.encode()), flush: true);
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/json')],
+        sharePositionOrigin: origin,
+      ),
+    );
+    _log.info(
+      'Shared backup accounts=${bundle.accounts.length} '
+      'records=${bundle.recordCount} status=${result.status.name}',
+    );
+  } on Object catch (e, st) {
+    _log.warning('Share failed', e, st);
+    messenger.showMessage(t.data.shareFailed);
   }
 }
 

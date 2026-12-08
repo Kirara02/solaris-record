@@ -1,6 +1,7 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/providers.dart';
@@ -12,6 +13,8 @@ import '../../../shared/widgets/app_snack_bar.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../../accounts/accounts_providers.dart';
+import '../../backup/backup_sync_providers.dart';
+import '../../backup/data/backup_folder.dart';
 import '../../backup/presentation/backup_actions.dart';
 import '../../import/saved_import_urls.dart';
 import '../data/storage_usage.dart';
@@ -19,8 +22,67 @@ import '../settings_providers.dart';
 import 'log_actions.dart';
 import 'record_repair_actions.dart';
 
+/// The screen's bounds, where iPad and macOS anchor the share popover.
+Rect? _originOf(BuildContext context) {
+  final box = context.findRenderObject();
+  if (box is! RenderBox || !box.hasSize) return null;
+  return box.localToGlobal(Offset.zero) & box.size;
+}
+
 class DataScreen extends ConsumerWidget {
   const DataScreen({super.key});
+
+  Future<void> _chooseFolder(BuildContext context, WidgetRef ref) async {
+    final t = context.t;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final picked = await ref.read(backupSyncProvider.notifier).chooseFolder();
+      if (!picked) return;
+      // The first backup right away shows that the folder works.
+      final outcome = await ref.read(backupSyncProvider.notifier).backupNow();
+      messenger.showMessage(_syncMessage(t, outcome));
+    } on Object {
+      messenger.showMessage(t.data.syncFailed);
+    }
+  }
+
+  Future<void> _backupNow(BuildContext context, WidgetRef ref) async {
+    final t = context.t;
+    final messenger = ScaffoldMessenger.of(context);
+    final outcome = await ref.read(backupSyncProvider.notifier).backupNow();
+    messenger.showMessage(_syncMessage(t, outcome));
+  }
+
+  Future<void> _mergeFromFolder(BuildContext context, WidgetRef ref) async {
+    final t = context.t;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await ref
+        .read(backupSyncProvider.notifier)
+        .mergeFromFolder();
+    messenger.showMessage(switch (result.outcome) {
+      BackupSyncOutcome.done => t.data.syncMergeDone(
+        records: result.newRecords,
+      ),
+      BackupSyncOutcome.nothingNew => t.data.importNothingNew,
+      _ => t.data.syncFailed,
+    });
+  }
+
+  String _syncMessage(Translations t, BackupSyncOutcome outcome) =>
+      switch (outcome) {
+        BackupSyncOutcome.done => t.data.syncDone,
+        BackupSyncOutcome.nothingToBackup => t.data.exportEmpty,
+        _ => t.data.syncFailed,
+      };
+
+  String _syncStatus(Translations t, BackupSyncState sync) {
+    final at = sync.lastAt;
+    if (at == null) return t.data.syncNever;
+    final when = DateFormat.yMd().add_Hm().format(at);
+    return sync.lastOk
+        ? t.data.syncLast(time: when)
+        : t.data.syncLastFailed(time: when);
+  }
 
   Future<void> _clearImages(BuildContext context, WidgetRef ref) async {
     final t = context.t;
@@ -124,6 +186,17 @@ class DataScreen extends ConsumerWidget {
                       subtitle: t.data.exportSubtitle,
                       onTap: () => exportBackup(context, ref),
                     ),
+                    if (canShareBackup)
+                      SettingsItem(
+                        icon: Icons.ios_share,
+                        title: t.data.share,
+                        subtitle: t.data.shareSubtitle,
+                        onTap: () => shareBackup(
+                          context,
+                          ref,
+                          origin: _originOf(context),
+                        ),
+                      ),
                     SettingsItem(
                       icon: Icons.file_open_outlined,
                       title: t.data.import,
@@ -133,6 +206,66 @@ class DataScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if (backupFolderSupported) ...[
+                  SettingsSectionHeader(title: t.data.sectionSync),
+                  Builder(
+                    builder: (context) {
+                      final sync = ref.watch(backupSyncProvider);
+                      return SettingsGroup(
+                        children: [
+                          SettingsItem(
+                            icon: Icons.folder_open_outlined,
+                            title: t.data.syncFolder,
+                            subtitle: sync.hasFolder
+                                ? sync.folderLabel
+                                : t.data.syncFolderSubtitle,
+                            showDivider: sync.hasFolder,
+                            onTap: sync.busy
+                                ? null
+                                : () => _chooseFolder(context, ref),
+                          ),
+                          if (sync.hasFolder) ...[
+                            SettingsSwitchItem(
+                              icon: Icons.sync,
+                              title: t.data.syncAuto,
+                              subtitle: t.data.syncAutoSubtitle,
+                              value: sync.auto,
+                              onChanged: (v) => ref
+                                  .read(backupSyncProvider.notifier)
+                                  .setAuto(v),
+                            ),
+                            SettingsItem(
+                              icon: Icons.backup_outlined,
+                              title: t.data.syncNow,
+                              subtitle: _syncStatus(t, sync),
+                              onTap: sync.busy
+                                  ? null
+                                  : () => _backupNow(context, ref),
+                            ),
+                            SettingsItem(
+                              icon: Icons.file_download_outlined,
+                              title: t.data.syncMerge,
+                              subtitle: t.data.syncMergeSubtitle,
+                              onTap: sync.busy
+                                  ? null
+                                  : () => _mergeFromFolder(context, ref),
+                            ),
+                            SettingsItem(
+                              icon: Icons.link_off,
+                              title: t.data.syncRemove,
+                              showDivider: false,
+                              onTap: sync.busy
+                                  ? null
+                                  : () => ref
+                                        .read(backupSyncProvider.notifier)
+                                        .clearFolder(),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                ],
                 SettingsSectionHeader(title: t.data.sectionCache),
                 SettingsGroup(
                   children: [
