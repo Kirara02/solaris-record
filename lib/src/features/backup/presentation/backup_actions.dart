@@ -59,13 +59,12 @@ Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// Whether the system share sheet can take a file on this platform.
+/// Whether the system share sheet is worth offering for the backup file.
+/// Android and iOS list Drive and chat apps there. macOS only offers AirDrop,
+/// Mail and Messages (Drive has no sharing extension), so it uses the export
+/// and the synced folder instead.
 bool get canShareBackup =>
-    !kIsWeb &&
-    (Platform.isAndroid ||
-        Platform.isIOS ||
-        Platform.isMacOS ||
-        Platform.isWindows);
+    !kIsWeb && (Platform.isAndroid || Platform.isIOS || Platform.isWindows);
 
 /// Hands the backup file to the system share sheet (Drive, Telegram, mail...).
 /// [origin] anchors the popover on iPad and macOS.
