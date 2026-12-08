@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import 'mornye_theme.dart';
@@ -45,6 +45,10 @@ final _cupertinoFor = <IconData, IconData>{
   Icons.wallpaper: CupertinoIcons.photo_on_rectangle,
   Icons.file_open_outlined: CupertinoIcons.folder,
   Icons.upload_file_outlined: CupertinoIcons.arrow_up_doc,
+  Icons.folder_open_outlined: CupertinoIcons.folder_open,
+  Icons.backup_outlined: CupertinoIcons.cloud_upload,
+  Icons.file_download_outlined: CupertinoIcons.arrow_down_doc,
+  Icons.link_off: CupertinoIcons.link,
   Icons.description_outlined: CupertinoIcons.doc_text,
   Icons.article_outlined: CupertinoIcons.doc_plaintext,
   Icons.error_outline: CupertinoIcons.exclamationmark_circle,

@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart' show CupertinoSwitch;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 

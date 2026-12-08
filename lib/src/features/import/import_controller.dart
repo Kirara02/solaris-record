@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/providers.dart';
 import '../../shared/logging/log_sanitize.dart';
 import '../accounts/accounts_providers.dart';
+import '../backup/backup_sync_providers.dart';
 import '../stats/domain/pool_type.dart';
 import 'domain/convene_api.dart';
 import 'domain/convene_url.dart';
@@ -107,6 +110,8 @@ class ImportController extends _$ImportController {
     await ref.read(savedImportUrlsProvider).save(url.playerId, rawUrl);
     await ref.read(activeUidProvider.notifier).select(url.playerId);
     _log.info('Import finished uid=$uid new=$added');
+    // Fire and forget: a failing backup never fails the import.
+    unawaited(ref.read(backupSyncProvider.notifier).autoBackup());
     return ImportSummary(uid: url.playerId, newRecords: added);
   }
 }

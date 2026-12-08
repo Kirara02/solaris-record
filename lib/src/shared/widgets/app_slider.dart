@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart' show CupertinoSlider;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSlider;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/mornye_theme.dart';

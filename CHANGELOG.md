@@ -4,6 +4,23 @@ Release notes, newest first. Each release needs a section headed `## <version>`
 (for example `## 1.0.1`) before its tag is pushed: the release workflow shows
 that section on the GitHub release and fails if it is missing.
 
+## 1.9.0
+
+Your records can now be backed up to a folder that Google Drive, OneDrive or Syncthing keeps in sync, and iPhones get a download.
+
+### What's new
+- **Synced folder backup.** In Data & storage, pick a folder that your cloud service mirrors and the app keeps a backup file in it, after each import or when you tap *Back up now*. *Merge from folder* adds the records from your other devices' backups. Each device writes its own file, so nothing is ever overwritten, and there is no sign-in. Available on Android, Windows and Linux.
+- **Share the backup.** *Share backup* sends the backup file through the system share sheet (Drive, a chat, mail...) on Android, iOS and Windows.
+- **iOS download.** Releases now include an unsigned IPA (`…-ios-unsigned.ipa`) to install with AltStore, Sideloadly or TrollStore, which sign it with your own Apple ID. It does not check for updates: install each new IPA yourself.
+
+### Fixes
+- The glass lens is kept off Windows, where Flutter's shader compiler can crash.
+
+### Notes
+- On macOS and iOS the synced folder is not available yet, because the system only keeps access to a chosen folder with a bookmark. Use *Export backup*, and save the file in your Drive folder.
+- The Android build uses Android Gradle Plugin 9.5, Gradle 9.6, Kotlin 2.4 and updated packages, and the Mornye icons now come from `cupertino_ui`.
+- The new translations were machine-made and have not been reviewed by native speakers.
+
 ## 1.8.0
 
 The Mornye style follows the Mornye app more closely (glass, chips, scrolling), and the Guide, Whimpering Wastes and item icons work again after changes at encore.moe.

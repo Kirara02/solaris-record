@@ -1,6 +1,6 @@
 # Releasing
 
-Releases are built by GitHub Actions (`.github/workflows/release.yml`) when you push a version tag. Android, Windows, Linux and macOS are built; iOS and web are not.
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) when you push a version tag. Android, Windows, Linux, macOS and iOS (unsigned) are built; web is not.
 
 ## One-time setup: Android signing key
 
@@ -68,7 +68,7 @@ Changes that should go live without a release (a new redeem code, an announcemen
    ```
 
    The workflow fails early if the tag does not match the version in `pubspec.yaml`. A tag with a suffix (`v1.1.0-beta.1`) is published as a pre-release.
-4. When the run finishes, the release page has the Android APKs (per ABI), a Windows zip, a Linux tarball, a macOS disk image (`.dmg`, built with `create-dmg`; the zip is published too for older app versions) and `SHA256SUMS.txt`.
+4. When the run finishes, the release page has the Android APKs (per ABI), a Windows zip, a Linux tarball, an unsigned iOS IPA, a macOS disk image (`.dmg`, built with `create-dmg`; the zip is published too for older app versions) and `SHA256SUMS.txt`.
 
 ## What the app does with a release
 
@@ -82,5 +82,5 @@ Pre-releases and drafts are not offered: only the latest stable release counts.
 ## Known limits
 
 - **Windows and macOS builds are not code-signed.** Windows shows a SmartScreen warning and macOS asks the user to remove the quarantine flag (`xattr`) or use *Open Anyway* in Privacy & Security; right-click → Open no longer works on macOS 15 and later. Signing needs a paid certificate (a Windows code-signing certificate, or an Apple Developer ID with notarization).
-- **iOS** is not built here: it needs an Apple Developer account and signing certificates.
+- **iOS** is an unsigned IPA (`…-ios-unsigned.ipa`). It has to be signed by the user with AltStore, Sideloadly or TrollStore (a free Apple ID's signature lasts 7 days). There is no TestFlight or App Store build, which needs an Apple Developer account, and no in-app update check: install each new IPA yourself.
 - **Web** is not built: the database needs extra wasm files and the game's API is probably blocked by CORS in browsers.

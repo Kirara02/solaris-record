@@ -18,7 +18,7 @@ jobs:
       base: ${{ steps.v.outputs.base }}
       prerelease: ${{ steps.v.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: v
         name: Tag must match the version in pubspec.yaml
         run: |
@@ -52,8 +52,8 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -104,7 +104,7 @@ jobs:
     env:
       NAME: ${{ needs.version.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/flutter-setup
       - run: >
           flutter build windows --release
@@ -128,7 +128,7 @@ jobs:
     env:
       NAME: ${{ needs.version.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/flutter-setup
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsqlite3-dev
@@ -153,7 +153,7 @@ jobs:
     env:
       NAME: ${{ needs.version.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/flutter-setup
       - run: >
           flutter build macos --release
@@ -185,14 +185,49 @@ jobs:
           path: out/*
           retention-days: 1
 
+  ios:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/flutter-setup
+      # Prepares Generated.xcconfig and the plugins without compiling.
+      - run: >
+          flutter build ios --release --no-codesign --config-only
+          --build-name=${{ needs.version.outputs.base }}
+          --build-number=${{ github.run_number }}
+      # Archive with signing off (the empty team also overrides the one saved
+      # in the Xcode project), then wrap the app in an unsigned IPA that
+      # AltStore, Sideloadly or TrollStore can sign on the user's side.
+      - name: Archive and package
+        run: |
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Runner.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
+          mkdir -p out build/ipa/Payload
+          cp -R build/Runner.xcarchive/Products/Applications/Runner.app build/ipa/Payload/
+          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/out/solaris-record-v$NAME-ios-unsigned.ipa" Payload)
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: out/*
+          retention-days: 1
+
   publish:
-    needs: [version, android, windows, linux, macos]
+    needs: [version, android, windows, linux, macos, ios]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compose the release notes
         env:
           NAME: ${{ needs.version.outputs.name }}

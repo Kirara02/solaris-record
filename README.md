@@ -45,10 +45,10 @@ More screens, in the Material and Mornye styles: [docs/SCREENSHOTS.md](docs/SCRE
 Releases on GitHub include:
 
 - **Android**: an APK per ABI; the app can download and install updates itself.
-- **Windows**: zip. **Linux**: tar.gz. **macOS**: dmg (zip too).
+- **Windows**: zip. **Linux**: tar.gz. **macOS**: dmg (zip too). **iOS**: an unsigned IPA to sideload with AltStore, Sideloadly or TrollStore.
 - `SHA256SUMS.txt` to verify downloads.
 
-Windows and macOS builds are unsigned. iOS and web are not published (see [docs/RELEASING.md](docs/RELEASING.md)). On non-Android platforms, an update opens the download in your browser.
+Windows, macOS and iOS builds are unsigned. Web is not published (see [docs/RELEASING.md](docs/RELEASING.md)). On non-Android platforms, an update opens the download in your browser.
 
 ## How it gets your records
 
