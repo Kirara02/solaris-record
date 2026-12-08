@@ -18,7 +18,7 @@ jobs:
       base: ${{ steps.v.outputs.base }}
       prerelease: ${{ steps.v.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: v
         name: Tag must match the version in pubspec.yaml
         run: |
@@ -52,8 +52,8 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -104,7 +104,7 @@ jobs:
     env:
       NAME: ${{ needs.version.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/flutter-setup
       - run: >
           flutter build windows --release
@@ -128,7 +128,7 @@ jobs:
     env:
       NAME: ${{ needs.version.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/flutter-setup
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsqlite3-dev
@@ -153,7 +153,7 @@ jobs:
     env:
       NAME: ${{ needs.version.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/flutter-setup
       - run: >
           flutter build macos --release
@@ -192,7 +192,7 @@ jobs:
     env:
       NAME: ${{ needs.version.outputs.name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/flutter-setup
       # Prepares Generated.xcconfig and the plugins without compiling.
       - run: >
@@ -227,7 +227,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compose the release notes
         env:
           NAME: ${{ needs.version.outputs.name }}
