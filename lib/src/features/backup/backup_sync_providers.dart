@@ -99,7 +99,12 @@ class BackupSync extends _$BackupSync {
 
   BackupFolder? get _folder {
     final ref = _prefs.getString(_folderKey);
-    return ref == null ? null : BackupFolder.open(ref);
+    return ref == null
+        ? null
+        : BackupFolder.open(
+            ref,
+            onRefChanged: (renewed) => _prefs.setString(_folderKey, renewed),
+          );
   }
 
   /// Lets the user pick the folder. Returns false when cancelled.
