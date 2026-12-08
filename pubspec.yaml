@@ -2,7 +2,7 @@ name: solaris_record_app
 description: "Wuthering Waves convene tracker."
 publish_to: 'none'
 
-version: 1.8.0+14
+version: 1.9.0+15
 
 environment:
   sdk: ^3.13.5
