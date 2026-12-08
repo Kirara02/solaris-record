@@ -4,6 +4,16 @@ Release notes, newest first. Each release needs a section headed `## <version>`
 (for example `## 1.0.1`) before its tag is pushed: the release workflow shows
 that section on the GitHub release and fails if it is missing.
 
+## 1.9.1
+
+The synced folder backup now works on macOS.
+
+### What's new
+- **Synced folder backup on macOS.** Pick a folder that Google Drive, OneDrive or Syncthing keeps in sync, and the app keeps backing up to it after each import, also after you quit and reopen it. macOS only lets the app reach a chosen folder while it runs, so the app now remembers the folder with a security-scoped bookmark. If the folder is moved or deleted, the app says it cannot reach it and you pick it again.
+
+### Notes
+- The synced folder is available on Android, macOS, Windows and Linux. On iOS use *Share backup* or *Export backup*.
+
 ## 1.9.0
 
 Your records can now be backed up to a folder that Google Drive, OneDrive or Syncthing keeps in sync, and iPhones get a download.

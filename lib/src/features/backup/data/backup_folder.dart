@@ -2,20 +2,20 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:saf_stream/saf_stream.dart';
 import 'package:saf_util/saf_util.dart';
 
 /// Where a synced backup folder can be chosen: a plain path on Windows and
-/// Linux, a Storage Access Framework tree on Android. macOS and iOS need a
-/// security-scoped bookmark to keep access between launches, so they are left
-/// out for now (share the backup file instead). Debug builds on macOS allow it
-/// anyway, to try the flow: the picked folder works until the app quits.
+/// Linux, a Storage Access Framework tree on Android, a security-scoped
+/// bookmark on macOS (the sandbox forgets a picked folder when the app quits).
+/// iOS is left out: no bookmark flow is in place for it yet.
 bool get backupFolderSupported =>
     !kIsWeb &&
     (Platform.isAndroid ||
         Platform.isWindows ||
         Platform.isLinux ||
-        (kDebugMode && Platform.isMacOS));
+        Platform.isMacOS);
 
 /// A file inside the backup folder.
 class BackupFolderFile {
@@ -31,7 +31,7 @@ class BackupFolderFile {
 class BackupFolderLocation {
   const BackupFolderLocation({required this.ref, required this.label});
 
-  /// Path (desktop) or tree URI (Android).
+  /// Path (Windows, Linux), tree URI (Android) or base64 bookmark (macOS).
   final String ref;
 
   /// Name to show in the settings.
@@ -48,9 +48,16 @@ abstract class BackupFolder {
 
   Future<Uint8List> read(BackupFolderFile file);
 
-  /// Opens the saved [ref] for this platform.
-  factory BackupFolder.open(String ref) =>
-      Platform.isAndroid ? _SafBackupFolder(ref) : _IoBackupFolder(ref);
+  /// Opens the saved [ref] for this platform. [onRefChanged] receives a
+  /// renewed macOS bookmark, which the caller has to save.
+  factory BackupFolder.open(
+    String ref, {
+    void Function(String ref)? onRefChanged,
+  }) {
+    if (Platform.isAndroid) return _SafBackupFolder(ref);
+    if (Platform.isMacOS) return _MacBackupFolder(ref, onRefChanged);
+    return _IoBackupFolder(ref);
+  }
 
   /// Lets the user pick a folder; null when cancelled. On Android the grant is
   /// persistent and writable, so it survives restarts.
@@ -68,7 +75,8 @@ abstract class BackupFolder {
     final path = uri.toFilePath();
     final parts = path.split(RegExp(r'[\\/]')).where((p) => p.isNotEmpty);
     return BackupFolderLocation(
-      ref: path,
+      // The folder is open now; the bookmark keeps it open next time.
+      ref: Platform.isMacOS ? await _bookmarks.create(path) : path,
       label: parts.isEmpty ? path : parts.last,
     );
   }
@@ -133,4 +141,63 @@ class _SafBackupFolder implements BackupFolder {
   @override
   Future<Uint8List> read(BackupFolderFile file) =>
       SafStream().readFileBytes(file.ref);
+}
+
+/// Native side of the macOS bookmarks (`MainFlutterWindow.swift`).
+class _Bookmarks {
+  static const _channel = MethodChannel('solaris_record/bookmark');
+
+  Future<String> create(String path) async =>
+      (await _channel.invokeMethod<String>('create', {'path': path}))!;
+
+  /// Opens access to the bookmarked folder: its path, and a renewed bookmark
+  /// when the saved one had gone stale.
+  Future<({String path, String? bookmark})> start(String bookmark) async {
+    final reply = (await _channel.invokeMapMethod<String, Object?>('start', {
+      'bookmark': bookmark,
+    }))!;
+    return (
+      path: reply['path']! as String,
+      bookmark: reply['bookmark'] as String?,
+    );
+  }
+
+  Future<void> stop(String path) =>
+      _channel.invokeMethod<void>('stop', {'path': path});
+}
+
+final _bookmarks = _Bookmarks();
+
+/// A plain folder reopened from its bookmark for the length of each call.
+class _MacBackupFolder implements BackupFolder {
+  _MacBackupFolder(this._bookmark, this._onRefChanged);
+
+  String _bookmark;
+  final void Function(String ref)? _onRefChanged;
+
+  Future<T> _within<T>(
+    Future<T> Function(_IoBackupFolder folder) action,
+  ) async {
+    final access = await _bookmarks.start(_bookmark);
+    final renewed = access.bookmark;
+    if (renewed != null) {
+      _bookmark = renewed;
+      _onRefChanged?.call(renewed);
+    }
+    try {
+      return await action(_IoBackupFolder(access.path));
+    } finally {
+      await _bookmarks.stop(access.path);
+    }
+  }
+
+  @override
+  Future<void> write(String name, Uint8List bytes) =>
+      _within((f) => f.write(name, bytes));
+
+  @override
+  Future<List<BackupFolderFile>> list() => _within((f) => f.list());
+
+  @override
+  Future<Uint8List> read(BackupFolderFile file) => _within((f) => f.read(file));
 }
