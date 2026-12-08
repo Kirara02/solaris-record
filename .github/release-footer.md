@@ -8,6 +8,7 @@ Unofficial fan project, not affiliated with Kuro Games. Released under the MIT l
 | Android | `…-android-arm64-v8a.apk` | Most phones. Use `armeabi-v7a` for older 32-bit phones and `x86_64` for emulators. |
 | Windows | `…-windows-x64.zip` | Extract, then run `solaris_record_app.exe`. |
 | macOS | `…-macos.dmg` | Open it and drag `Solaris Record.app` onto Applications, then eject the disk image. `…-macos.zip` holds the same app. |
+| iOS | `…-ios-unsigned.ipa` | Unsigned. Install it with AltStore, Sideloadly or TrollStore, which sign it with your own Apple ID. No in-app updates: install the new IPA yourself. |
 | Linux | `…-linux-x64.tar.gz` | Extract and run `solaris_record_app` (needs GTK 3). |
 
 Verify a download with `SHA256SUMS.txt`.

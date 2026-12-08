@@ -1,6 +1,6 @@
 name: Build check
 
-# Dry run: builds Android and Linux on cheap runners, without signing or
+# Dry run: builds Android, Linux and iOS (unsigned), without signing or
 # publishing, so build errors show up before a release tag is pushed. Runs on
 # every push to main; also from the Actions tab or `gh workflow run build-check.yml`.
 on:
@@ -41,3 +41,11 @@ jobs:
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsqlite3-dev
       - run: flutter build linux --release
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flutter-setup
+      - run: flutter build ios --release --no-codesign
