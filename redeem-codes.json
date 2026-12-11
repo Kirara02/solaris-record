@@ -10,6 +10,39 @@
       }
     },
     {
+      "code": "NEWFEDERATION",
+      "rewards": {
+        "en": "Astrite x100, Premium Resonance Potion x3, Advanced Revival Inhaler x2"
+      },
+      "added": "2026-12-11",
+      "source": {
+        "en": "4.0 livestream"
+      },
+      "expires": "2026-12-13"
+    },
+    {
+      "code": "CHAPTEROFTHEYEAR",
+      "rewards": {
+        "en": "Astrite x100, Premium Enclosure Tank III x2, Shell Credit x40000"
+      },
+      "added": "2026-12-11",
+      "source": {
+        "en": "4.0 livestream"
+      },
+      "expires": "2026-12-13"
+    },
+    {
+      "code": "MECHREADY",
+      "rewards": {
+        "en": "Astrite x100, Premium Tuner x20, Advanced Sealed Tube x5"
+      },
+      "added": "2026-12-11",
+      "source": {
+        "en": "4.0 livestream"
+      },
+      "expires": "2026-12-13"
+    },
+    {
       "code": "TRAINOFSOULS",
       "rewards": {
         "en": "Astrite x100, Premium Resonance Potion x3, Advanced Revival Inhaler x2"
