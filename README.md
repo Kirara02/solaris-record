@@ -24,7 +24,7 @@ More screens, in the Material and Mornye styles: [docs/SCREENSHOTS.md](docs/SCRE
 - **Timelines** of every 5★, per pull type and across all of them, colored by luck, horizontal or vertical.
 - **Overview** with rarity and item type charts, 5★ per pull type, and the current pity of each pull type.
 - **History** with search, rarity and type filters, sort by time, name, type, rarity or pity, pull numbers and per-pull pity.
-- **Explore** tab with a **Guide** (every Resonator, Weapon and Echo with search, filters and a detail screen) and **Redeem Code** (a list the maintainer keeps in `redeem-codes.json`, with a copy button).
+- **Explore** tab with a **Guide** (every Resonator, Weapon and Echo with search, filters and a detail screen), **Tower of Adversity**, **Whimpering Wastes** and **Endstate Matrix** (seasons, enemies and rewards), a **Story** archive (the full dialogue of main quests, companion stories and events, with spoilers hideable), a **Bestiary** (every enemy with its class and element) and **Redeem Code** (a list the maintainer keeps in `redeem-codes.json`, with a copy button).
 - **Item info** for Resonators and Weapons (skills, effects, base stats by level) with an image gallery (icon, outfit, convene art).
 - **Share as an image**: a picture of the overview or one pull type, dark or light, shared or saved. With an option to show the full UID.
 - **Data language**: show item names in another language without touching your stored records.
