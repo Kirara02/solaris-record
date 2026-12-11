@@ -3,6 +3,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/haptics.dart';
 import '../theme/mornye_icons.dart';
 import '../theme/mornye_theme.dart';
 import './app_choice_chip.dart';
@@ -363,11 +364,21 @@ class SettingsSwitchItem extends StatelessWidget {
     subtitle: subtitle,
     showDivider: showDivider,
     compact: true,
-    onTap: onChanged == null ? null : () => onChanged!(!value),
+    onTap: onChanged == null
+        ? null
+        : () {
+            selectionHaptic(context);
+            onChanged!(!value);
+          },
     trailing: context.isMornye
         ? CupertinoSwitch(
             value: value,
-            onChanged: onChanged,
+            onChanged: onChanged == null
+                ? null
+                : (v) {
+                    selectionHaptic(context);
+                    onChanged!(v);
+                  },
             activeTrackColor: mornyeGreen,
           )
         : MediaQuery.disableAnimationsOf(context)

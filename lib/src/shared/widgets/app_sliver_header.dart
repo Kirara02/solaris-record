@@ -65,6 +65,7 @@ class AppSliverHeader extends StatelessWidget {
           fontSize: tokens.headerExpandedTitleSize - (context.isMornye ? 6 : 2),
           fontWeight: FontWeight.bold,
           color: scheme.onSurface,
+          letterSpacing: context.isMornye ? -0.7 : null,
         ),
       ),
       actions: actions,
@@ -151,6 +152,8 @@ class AppSliverHeader extends StatelessWidget {
                 fontSize: fontSize,
                 fontWeight: FontWeight.bold,
                 color: scheme.onSurface,
+                // The iOS large title is set a little tighter.
+                letterSpacing: context.isMornye ? -0.7 : null,
               ),
             ),
           );

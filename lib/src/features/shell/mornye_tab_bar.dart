@@ -2,6 +2,7 @@ import 'package:flutter/physics.dart';
 import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/theme/haptics.dart';
 import '../../shared/theme/mornye_icons.dart';
 import '../../shared/theme/mornye_theme.dart';
 import '../../shared/widgets/mornye_glass.dart';
@@ -75,15 +76,15 @@ class MornyeTabBarState extends State<MornyeTabBar>
     value: _alignmentOf(widget.selectedIndex),
   );
 
-  /// Folded amount, 0 (full bar) to 1 (one capsule).
-  late final _fold = AnimationController(
+  /// Folded amount, 0 (full bar) to 1 (one capsule). A spring moves it, and
+  /// it overshoots a little as it lands, so the glass settles like liquid.
+  late final _fold = AnimationController.unbounded(
     vsync: this,
-    duration: const Duration(milliseconds: 380),
     value: widget.minimized ? 1 : 0,
   );
-  late final _foldCurve = CurvedAnimation(
-    parent: _fold,
-    curve: Curves.easeInOutCubic,
+  static final _foldSpring = SpringDescription.withDurationAndBounce(
+    duration: const Duration(milliseconds: 480),
+    bounce: 0.22,
   );
 
   int? _previewIndex;
@@ -151,19 +152,30 @@ class MornyeTabBarState extends State<MornyeTabBar>
       if (MediaQuery.disableAnimationsOf(context)) {
         _fold.value = target;
       } else {
-        _fold.animateTo(target);
+        _fold.animateWith(
+          SpringSimulation(
+            _foldSpring,
+            _fold.value,
+            target,
+            _fold.isAnimating ? _fold.velocity : 0,
+          ),
+        );
       }
     }
   }
 
   @override
   void dispose() {
-    _foldCurve.dispose();
     _fold.dispose();
     _pressCurve.dispose();
     _press.dispose();
     _pos.dispose();
     super.dispose();
+  }
+
+  void _select(int index) {
+    if (index != widget.selectedIndex) selectionHaptic(context);
+    widget.onSelected(index);
   }
 
   @override
@@ -190,8 +202,7 @@ class MornyeTabBarState extends State<MornyeTabBar>
             },
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapUp: (e) =>
-                  widget.onSelected(_indexAt(e.localPosition.dx, width)),
+              onTapUp: (e) => _select(_indexAt(e.localPosition.dx, width)),
               onHorizontalDragStart: (e) => _drag(e.localPosition.dx, width),
               onHorizontalDragUpdate: (e) => _drag(e.localPosition.dx, width),
               onHorizontalDragEnd: (_) {
@@ -199,7 +210,7 @@ class MornyeTabBarState extends State<MornyeTabBar>
                 _dragging = false;
                 _dragIndex = null;
                 _settle(index);
-                widget.onSelected(index);
+                _select(index);
               },
               onHorizontalDragCancel: () {
                 _dragging = false;
@@ -372,64 +383,76 @@ class MornyeTabBarState extends State<MornyeTabBar>
     );
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        child: SizedBox(
-          // The slot keeps its height while the bar folds, so the page behind
-          // does not shift.
-          height: _height,
-          child: AnimatedBuilder(
-            animation: _foldCurve,
-            builder: (context, _) {
-              final t = _foldCurve.value;
-              return LayoutBuilder(
-                builder: (context, outer) {
-                  final full = outer.maxWidth;
-                  final size = _height + (_minimizedSize - _height) * t;
-                  final width = full + (_minimizedSize - full) * t;
-                  return Align(
-                    alignment: Alignment.centerLeft,
-                    child: SizedBox(
-                      width: width,
-                      height: size,
-                      child: MornyeGlass(
-                        level: widget.level,
-                        borderRadius: BorderRadius.circular(size / 2),
-                        fill: scheme.surfaceContainer,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            // The tabs keep their full-width layout while the
-                            // bar folds, and fade out as it narrows.
-                            IgnorePointer(
-                              ignoring: t > 0.01,
-                              child: Opacity(
-                                opacity: 1 - t,
-                                child: OverflowBox(
-                                  alignment: Alignment.centerLeft,
-                                  minWidth: full,
-                                  maxWidth: full,
-                                  child: content,
+      child: Center(
+        heightFactor: 1,
+        // A compact pill on a wide screen rather than a bar spread across it.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600 + 2 * 20),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            child: SizedBox(
+              // The slot keeps its height while the bar folds, so the page behind
+              // does not shift.
+              height: _height,
+              child: AnimatedBuilder(
+                animation: _fold,
+                builder: (context, _) {
+                  // The spring overshoots a little: the glass may fold slightly past the
+                  // capsule, but never opens wider than the bar, and opacity stays
+                  // within 0..1.
+                  final raw = _fold.value;
+                  final t = raw.clamp(0.0, 1.05);
+                  final fade = raw.clamp(0.0, 1.0);
+                  return LayoutBuilder(
+                    builder: (context, outer) {
+                      final full = outer.maxWidth;
+                      final size = _height + (_minimizedSize - _height) * t;
+                      final width = full + (_minimizedSize - full) * t;
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: width,
+                          height: size,
+                          child: MornyeGlass(
+                            level: widget.level,
+                            borderRadius: BorderRadius.circular(size / 2),
+                            fill: scheme.surfaceContainer,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                // The tabs keep their full-width layout while the
+                                // bar folds, and fade out as it narrows.
+                                IgnorePointer(
+                                  ignoring: t > 0.01,
+                                  child: Opacity(
+                                    opacity: 1 - fade,
+                                    child: OverflowBox(
+                                      alignment: Alignment.centerLeft,
+                                      minWidth: full,
+                                      maxWidth: full,
+                                      child: content,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                if (t > 0.01)
+                                  Opacity(
+                                    opacity: fade,
+                                    child: _MinimizedTab(
+                                      destination: widget
+                                          .destinations[widget.selectedIndex],
+                                      onTap: widget.onExpand,
+                                    ),
+                                  ),
+                              ],
                             ),
-                            if (t > 0.01)
-                              Opacity(
-                                opacity: t,
-                                child: _MinimizedTab(
-                                  destination:
-                                      widget.destinations[widget.selectedIndex],
-                                  onTap: widget.onExpand,
-                                ),
-                              ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   );
                 },
-              );
-            },
+              ),
+            ),
           ),
         ),
       ),

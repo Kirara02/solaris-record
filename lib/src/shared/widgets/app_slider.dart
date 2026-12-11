@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSlider;
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/haptics.dart';
 import '../theme/mornye_theme.dart';
 
 /// A slider in the current style: Material's `Slider` (with its value label),
@@ -33,7 +34,12 @@ class AppSlider extends StatelessWidget {
           max: max,
           divisions: divisions,
           activeColor: Theme.of(context).colorScheme.primary,
-          onChanged: onChanged,
+          onChanged: onChanged == null
+              ? null
+              : (v) {
+                  if (divisions != null && v != value) selectionHaptic(context);
+                  onChanged!(v);
+                },
         )
       : Slider(
           value: value,
