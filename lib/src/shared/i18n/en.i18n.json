@@ -517,7 +517,11 @@
     "whiwaDesc": "Stages, rules and buffs by season",
     "toggleGroup": "Show or hide Explore",
     "matrix": "Endstate Matrix",
-    "matrixDesc": "Buffs, bosses and score targets by cycle"
+    "matrixDesc": "Buffs, bosses and score targets by cycle",
+    "story": "Story archive",
+    "storyDesc": "Main quests, companion and event stories",
+    "bestiary": "Bestiary",
+    "bestiaryDesc": "Every enemy with its class, element and stats"
   },
   "guide": {
     "title": "Guide",
@@ -602,5 +606,21 @@
     "escalation": "Escalation",
     "suggestedBuff": "Suggested Buff",
     "characterBuffs": "Character Buffs"
+  },
+  "story": {
+    "title": "Story archive",
+    "search": "Search stories",
+    "spoilers": "Contains story spoilers.",
+    "error": "Couldn't load the stories. Check your connection and try again.",
+    "empty": "No stories available",
+    "noResults": "No matching stories",
+    "notFound": "This story has no text"
+  },
+  "bestiary": {
+    "title": "Bestiary",
+    "search": "Search enemies",
+    "all": "All",
+    "error": "Couldn't load the enemies. Check your connection and try again.",
+    "noResults": "No matching enemies"
   }
 }

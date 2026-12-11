@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/settings/settings_providers.dart';
-import '../theme/app_tokens.dart';
 import '../theme/mornye_theme.dart';
 import 'mornye_glass.dart';
 
@@ -30,7 +29,7 @@ class AppDialog extends StatelessWidget {
           const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: MornyeGlass.overlay(
         level: glassLevelOf(context),
-        borderRadius: BorderRadius.circular(context.tokens.radiusSheet),
+        borderRadius: BorderRadius.circular(32),
         // Ink in the content needs a Material above it.
         child: Material(type: MaterialType.transparency, child: child),
       ),

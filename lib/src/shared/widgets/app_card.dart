@@ -35,9 +35,9 @@ class AppCard extends StatelessWidget {
       width: double.infinity,
       child: M3ECard(
         variant: M3ECardVariant.filled,
-        color: color ?? Theme.of(context).colorScheme.surfaceContainerHigh,
+        color: color,
         padding: padding,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: context.tokens.borderRadiusCard,
         // ListTile and friends need a Material ancestor for ink.
         child: Material(type: MaterialType.transparency, child: child),
       ),

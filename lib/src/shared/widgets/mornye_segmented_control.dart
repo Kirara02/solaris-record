@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/settings/settings_providers.dart';
+import '../theme/haptics.dart';
 import 'marquee_text.dart';
 import 'mornye_glass.dart';
 
@@ -49,15 +50,18 @@ class _MornyeSegmentedControlState
     });
   }
 
+  void _change(int index) {
+    selectionHaptic(context);
+    widget.onChanged(index);
+  }
+
   void _endDrag() {
     final index = _dragIndex;
     setState(() {
       _dragAlignment = null;
       _dragIndex = null;
     });
-    if (index != null && index != widget.selectedIndex) {
-      widget.onChanged(index);
-    }
+    if (index != null && index != widget.selectedIndex) _change(index);
   }
 
   @override
@@ -95,8 +99,10 @@ class _MornyeSegmentedControlState
                 final width = constraints.maxWidth;
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTapUp: (e) =>
-                      widget.onChanged(_indexAt(e.localPosition.dx, width)),
+                  onTapUp: (e) {
+                    final index = _indexAt(e.localPosition.dx, width);
+                    if (index != widget.selectedIndex) _change(index);
+                  },
                   onHorizontalDragStart: (e) =>
                       _drag(e.localPosition.dx, width),
                   onHorizontalDragUpdate: (e) =>

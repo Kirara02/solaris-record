@@ -138,6 +138,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Next page'));
     await settle(tester);
+    // The shorter list bounces back from the old end before the pager shows.
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('31–36 of 36'), findsOneWidget);
 
     await tester.ensureVisible(

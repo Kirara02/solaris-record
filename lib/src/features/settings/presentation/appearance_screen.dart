@@ -6,13 +6,14 @@ import '../../../shared/layout/content_dialog.dart';
 import '../../../shared/layout/window_size.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/mornye_icons.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/horizontal_scroll_area.dart';
-import '../../../shared/widgets/mornye_segmented_control.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../domain/theme_settings.dart';
 import '../settings_providers.dart';
 import 'appearance_widgets.dart';
+import 'theme_preview_card.dart';
 
 class AppearanceScreen extends ConsumerWidget {
   const AppearanceScreen({super.key});
@@ -64,6 +65,10 @@ class AppearanceScreen extends ConsumerWidget {
                         onTap: () => controller.setStyle(option.$1),
                       ),
                   ],
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: ThemePreviewCard(),
                 ),
                 SettingsSectionHeader(title: t.appearance.sectionColor),
                 if (mornye)
@@ -123,64 +128,30 @@ class AppearanceScreen extends ConsumerWidget {
                 SettingsSectionHeader(title: t.appearance.sectionTheme),
                 SettingsGroup(
                   children: [
-                    if (mornye)
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: MornyeSegmentedControl(
-                          labels: [
-                            t.appearance.themeSystem,
-                            t.appearance.themeLight,
-                            t.appearance.themeDark,
-                          ],
-                          selectedIndex: switch (settings.mode) {
-                            ThemeMode.system => 0,
-                            ThemeMode.light => 1,
-                            ThemeMode.dark => 2,
-                          },
-                          onChanged: (i) => controller.setMode(
-                            const [
-                              ThemeMode.system,
-                              ThemeMode.light,
-                              ThemeMode.dark,
-                            ][i],
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: AppSegmentedControl<ThemeMode>(
+                        selected: settings.mode,
+                        onChanged: controller.setMode,
+                        segments: [
+                          AppSegment(
+                            value: ThemeMode.system,
+                            icon: const AdaptiveIcon(Icons.brightness_auto),
+                            label: t.appearance.themeSystem,
                           ),
-                        ),
-                      )
-                    else
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          children: [
-                            for (final (i, option) in [
-                              (
-                                ThemeMode.system,
-                                Icons.brightness_auto,
-                                t.appearance.themeSystem,
-                              ),
-                              (
-                                ThemeMode.light,
-                                Icons.light_mode,
-                                t.appearance.themeLight,
-                              ),
-                              (
-                                ThemeMode.dark,
-                                Icons.dark_mode,
-                                t.appearance.themeDark,
-                              ),
-                            ].indexed) ...[
-                              if (i > 0) const SizedBox(width: 8),
-                              Expanded(
-                                child: SettingsChoiceChip(
-                                  icon: option.$2,
-                                  label: option.$3,
-                                  isSelected: settings.mode == option.$1,
-                                  onTap: () => controller.setMode(option.$1),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                          AppSegment(
+                            value: ThemeMode.light,
+                            icon: const AdaptiveIcon(Icons.light_mode),
+                            label: t.appearance.themeLight,
+                          ),
+                          AppSegment(
+                            value: ThemeMode.dark,
+                            icon: const AdaptiveIcon(Icons.dark_mode),
+                            label: t.appearance.themeDark,
+                          ),
+                        ],
                       ),
+                    ),
                     if (isDark && !mornye)
                       SettingsSwitchItem(
                         icon: Icons.brightness_2,

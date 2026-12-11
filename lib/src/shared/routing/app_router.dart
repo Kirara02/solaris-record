@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/challenges/domain/challenge_models.dart';
+import '../../features/challenges/presentation/bestiary_screen.dart';
 import '../../features/challenges/presentation/matrix_screen.dart';
 import '../../features/challenges/presentation/monster_screen.dart';
 import '../../features/challenges/presentation/tower_screen.dart';
@@ -21,9 +22,12 @@ import '../../features/settings/presentation/logs_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/shell/app_shell.dart';
 import '../../features/stats/presentation/stats_screen.dart';
+import '../../features/story/presentation/story_reader_screen.dart';
+import '../../features/story/presentation/story_screen.dart';
 import '../../features/update/presentation/update_startup_check.dart';
 import '../theme/mornye_icons.dart';
 import '../theme/mornye_theme.dart';
+import 'app_page.dart';
 import 'app_routes.dart';
 
 export 'app_routes.dart';
@@ -35,30 +39,9 @@ part 'app_router.g.dart';
 Page<void> _page(GoRouterState state, Widget child) =>
     NoTransitionPage<void>(key: state.pageKey, child: child);
 
-// Settings sub-pages slide in slightly while fading, using only widgets-level
-// transitions.
+// Sub-pages push the way the active style does (see [AppPage]).
 Page<void> _subPage(GoRouterState state, Widget child) =>
-    CustomTransitionPage<void>(
-      key: state.pageKey,
-      child: child,
-      transitionDuration: const Duration(milliseconds: 250),
-      transitionsBuilder: (context, animation, secondary, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween(
-              begin: const Offset(0.04, 0),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
-      },
-    );
+    AppPage(key: state.pageKey, child: child);
 
 /// An enemy's detail, below the tool it was opened from. The tile that opened
 /// it can pass the enemy as `extra` to title the page while it loads.
@@ -142,6 +125,20 @@ GoRouter appRouter(Ref ref) {
                     ],
                   ),
                   GoRoute(
+                    path: 'story',
+                    pageBuilder: (c, s) => _subPage(s, const StoryScreen()),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        pageBuilder: (c, s) {
+                          final id = int.tryParse(s.pathParameters['id'] ?? '');
+                          if (id == null) return _page(s, const _NotFound());
+                          return _subPage(s, StoryReaderScreen(id: id));
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
                     path: 'tower',
                     pageBuilder: (c, s) => _subPage(s, const TowerScreen()),
                     routes: [_monsterRoute()],
@@ -154,6 +151,11 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'matrix',
                     pageBuilder: (c, s) => _subPage(s, const MatrixScreen()),
+                  ),
+                  GoRoute(
+                    path: 'bestiary',
+                    pageBuilder: (c, s) => _subPage(s, const BestiaryScreen()),
+                    routes: [_monsterRoute()],
                   ),
                   GoRoute(
                     path: 'redeem',

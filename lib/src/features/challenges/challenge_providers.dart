@@ -75,3 +75,9 @@ Future<MonsterInfo?> monsterInfo(Ref ref, int id, String lang) => _logged(
   'Monster id=$id lang=$lang',
   () => ref.watch(challengeServiceProvider).monster(id, lang),
 );
+
+@Riverpod(keepAlive: true, retry: _noRetry)
+Future<List<ChallengeMonster>> monsterList(Ref ref, String lang) => _logged(
+  'Monster list lang=$lang',
+  () => ref.watch(challengeServiceProvider).monsters(lang),
+);

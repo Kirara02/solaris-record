@@ -61,6 +61,12 @@ class ExploreScreen extends StatelessWidget {
                         AppRoutes.guide,
                       ),
                       item(
+                        Icons.auto_stories_outlined,
+                        t.explore.story,
+                        t.explore.storyDesc,
+                        AppRoutes.story,
+                      ),
+                      item(
                         Icons.fort_outlined,
                         t.explore.tower,
                         t.explore.towerDesc,
@@ -80,6 +86,12 @@ class ExploreScreen extends StatelessWidget {
                         t.explore.matrixDesc,
                         AppRoutes.matrix,
                         art: Assets.images.exploreMatrix,
+                      ),
+                      item(
+                        Icons.bug_report_outlined,
+                        t.explore.bestiary,
+                        t.explore.bestiaryDesc,
+                        AppRoutes.bestiary,
                       ),
                       item(
                         Icons.card_giftcard_outlined,

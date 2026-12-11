@@ -54,7 +54,7 @@ class SolarisApp extends ConsumerWidget {
               : M3EThemeData.light(seedColor: settings.seedColor);
           final device = dark ? darkDynamic : lightDynamic;
           final scheme = settings.useDynamicColor && device != null
-              ? M3EColorScheme.fromColorScheme(device).harmonized()
+              ? M3EColorScheme.fromColorScheme(device)
               : base.colorScheme;
           return base.copyWith(
             fontFamily: 'Inter',
@@ -62,12 +62,18 @@ class SolarisApp extends ConsumerWidget {
             // widgets agree on the black surfaces.
             colorScheme: dark && settings.useAmoled
                 ? scheme.copyWith(
+                    // The tiers keep the M3 dark tone steps around the
+                    // container, so the lowest raised tier (menus) still reads
+                    // against black where shadows do not show.
                     surface: Colors.black,
+                    onSurface: Colors.white,
                     surfaceContainerLowest: Colors.black,
-                    surfaceContainerLow: const Color(0xFF0A0A0A),
-                    surfaceContainer: const Color(0xFF121212),
-                    surfaceContainerHigh: const Color(0xFF1A1A1A),
-                    surfaceContainerHighest: const Color(0xFF222222),
+                    surfaceContainerLow: const Color(0xFF111111),
+                    surfaceContainer: const Color(0xFF161616),
+                    surfaceContainerHigh: const Color(0xFF1F1F1F),
+                    surfaceContainerHighest: const Color(0xFF2A2A2A),
+                    inverseSurface: Colors.white,
+                    onInverseSurface: Colors.black,
                   )
                 : scheme,
             navigationRailTheme: _railTheme,

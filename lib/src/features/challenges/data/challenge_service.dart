@@ -9,6 +9,7 @@ import '../domain/challenge_season.dart';
 import '../domain/challenge_text.dart';
 import '../domain/matrix_models.dart';
 import '../domain/monster_info.dart';
+import '../domain/monster_list.dart';
 
 /// Loads Tower of Adversity and Whimpering Wastes data from the community
 /// encore.moe API. Responses are cached on disk for a day (new seasons show up
@@ -64,6 +65,10 @@ class ChallengeService {
       parseMatrixSeason(
         jsonDecode(await _loadJson(_url('dpmatrix', lang, season))),
       );
+
+  /// Every enemy of the game in [lang], for the bestiary.
+  Future<List<ChallengeMonster>> monsters(String lang) async =>
+      parseMonsterList(jsonDecode(await _loadJson(_url('monster', lang))));
 
   /// One enemy's page in [lang]; null when the answer is not a monster.
   Future<MonsterInfo?> monster(int id, String lang) async =>

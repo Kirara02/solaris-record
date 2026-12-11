@@ -84,9 +84,11 @@ class WideShell extends ConsumerWidget {
     // The same tools as the phone's Explore tab.
     final exploreItems = [
       (t.explore.guide, AppRoutes.guide),
+      (t.explore.story, AppRoutes.story),
       (t.explore.tower, AppRoutes.tower),
       (t.explore.whiwa, AppRoutes.whiwa),
       (t.explore.matrix, AppRoutes.matrix),
+      (t.explore.bestiary, AppRoutes.bestiary),
       (t.explore.redeem, AppRoutes.redeem),
     ];
     final exploreLabels = [for (final e in exploreItems) e.$1];

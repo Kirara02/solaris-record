@@ -82,7 +82,6 @@ class _CompactShellState extends ConsumerState<CompactShell> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final blur = ref.watch(navBarBlurProvider);
     final pool = ref.watch(selectedPoolProvider);
     final branch = navigationShell.currentIndex;
@@ -106,7 +105,7 @@ class _CompactShellState extends ConsumerState<CompactShell> {
     final showTabBar = isTabRoot(location);
 
     // The bar paints one tint across the controls and the gesture area, with
-    // a hairline on top. With blur it is translucent over a blurred backdrop
+    // no divider above it, as in the Mornye app. With blur it is translucent over a blurred backdrop
     // and the body extends under it (screens add the bar's height as bottom
     // padding); without, it is the same colour opaque.
     final tint = groupColor(context);
@@ -122,36 +121,26 @@ class _CompactShellState extends ConsumerState<CompactShell> {
               level: ref.watch(glassLevelProvider),
             ),
           )
-        : DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: scheme.outlineVariant.withValues(alpha: 0.5),
-                ),
-              ),
-            ),
-            child: ColoredBox(
-              color: blur ? tint.withValues(alpha: 0.72) : tint,
-              child: SafeArea(
-                top: false,
-                child: M3ENavigationBar(
-                  size: M3ENavBarSize.small,
-                  autoLayout: false,
-                  safeArea: false,
-                  padding: EdgeInsets.zero,
-                  backgroundColor: Colors.transparent,
-                  selectedIndex: index,
-                  onDestinationSelected: onSelected,
-                  destinations: [
-                    for (final d in destinations)
-                      M3ENavigationBarDestination(
-                        icon: AdaptiveIcon(d.icon),
-                        selectedIcon: d.selectedIcon,
-                        label: d.label,
-                      ),
-                  ],
-                ),
+        : ColoredBox(
+            color: blur ? tint.withValues(alpha: 0.72) : tint,
+            child: SafeArea(
+              top: false,
+              child: M3ENavigationBar(
+                size: M3ENavBarSize.small,
+                autoLayout: false,
+                safeArea: false,
+                padding: EdgeInsets.zero,
+                backgroundColor: Colors.transparent,
+                selectedIndex: index,
+                onDestinationSelected: onSelected,
+                destinations: [
+                  for (final d in destinations)
+                    M3ENavigationBarDestination(
+                      icon: AdaptiveIcon(d.icon),
+                      selectedIcon: d.selectedIcon,
+                      label: d.label,
+                    ),
+                ],
               ),
             ),
           );

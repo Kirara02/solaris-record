@@ -12,7 +12,9 @@ extension AppSnackBar on ScaffoldMessengerState {
     String message,
   ) {
     if (!context.isMornye) {
-      return showSnackBar(SnackBar(content: Text(message)));
+      return showSnackBar(
+        SnackBar(content: Text(message), showCloseIcon: true),
+      );
     }
     final theme = Theme.of(context);
     final glass = MediaQuery.disableAnimationsOf(context);

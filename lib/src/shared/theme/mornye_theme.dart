@@ -90,7 +90,7 @@ class MornyeTheme extends ThemeExtension<MornyeTheme> {
     radiusCover: 10,
     radiusControl: 12,
     radiusCard: 14,
-    radiusSheet: 32,
+    radiusSheet: 28,
     rowPaddingH: 16,
     rowPaddingV: 12,
     rowIconGap: 12,
