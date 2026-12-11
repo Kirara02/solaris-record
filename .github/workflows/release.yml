@@ -105,6 +105,14 @@ jobs:
       NAME: ${{ needs.version.outputs.name }}
     steps:
       - uses: actions/checkout@v7
+      # flutter-action unpacks the SDK with unzip, which the Windows image no
+      # longer ships.
+      - name: Install unzip
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            choco install unzip --no-progress -y
+          }
       - uses: ./.github/actions/flutter-setup
       - run: >
           flutter build windows --release
