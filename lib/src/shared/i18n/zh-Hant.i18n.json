@@ -515,7 +515,9 @@
     "matrix": "終焉矩陣",
     "matrixDesc": "依週期查看增益、首領與目標分數",
     "story": "劇情檔案",
-    "storyDesc": "主線、同伴與活動劇情"
+    "storyDesc": "主線、同伴與活動劇情",
+    "bestiary": "敵人圖鑑",
+    "bestiaryDesc": "所有敵人的階級、屬性與數值"
   },
   "guide": {
     "title": "指南",
@@ -608,5 +610,12 @@
     "empty": "暫無劇情",
     "noResults": "沒有符合的劇情",
     "notFound": "這段劇情沒有文字"
+  },
+  "bestiary": {
+    "title": "敵人圖鑑",
+    "search": "搜尋敵人",
+    "all": "全部",
+    "error": "無法載入敵人。請檢查網路連線後再試一次。",
+    "noResults": "沒有符合的敵人"
   }
 }

@@ -515,7 +515,9 @@
     "matrix": "终焉矩阵",
     "matrixDesc": "按周期查看增益、首领与目标分数",
     "story": "剧情档案",
-    "storyDesc": "主线、同伴与活动剧情"
+    "storyDesc": "主线、同伴与活动剧情",
+    "bestiary": "敌人图鉴",
+    "bestiaryDesc": "所有敌人的阶级、属性与数值"
   },
   "guide": {
     "title": "指南",
@@ -608,5 +610,12 @@
     "empty": "暂无剧情",
     "noResults": "没有匹配的剧情",
     "notFound": "这段剧情没有文本"
+  },
+  "bestiary": {
+    "title": "敌人图鉴",
+    "search": "搜索敌人",
+    "all": "全部",
+    "error": "无法加载敌人。请检查网络连接后重试。",
+    "noResults": "没有匹配的敌人"
   }
 }

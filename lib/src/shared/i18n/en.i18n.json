@@ -519,7 +519,9 @@
     "matrix": "Endstate Matrix",
     "matrixDesc": "Buffs, bosses and score targets by cycle",
     "story": "Story archive",
-    "storyDesc": "Main quests, companion and event stories"
+    "storyDesc": "Main quests, companion and event stories",
+    "bestiary": "Bestiary",
+    "bestiaryDesc": "Every enemy with its class, element and stats"
   },
   "guide": {
     "title": "Guide",
@@ -613,5 +615,12 @@
     "empty": "No stories available",
     "noResults": "No matching stories",
     "notFound": "This story has no text"
+  },
+  "bestiary": {
+    "title": "Bestiary",
+    "search": "Search enemies",
+    "all": "All",
+    "error": "Couldn't load the enemies. Check your connection and try again.",
+    "noResults": "No matching enemies"
   }
 }

@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/challenges/domain/challenge_models.dart';
+import '../../features/challenges/presentation/bestiary_screen.dart';
 import '../../features/challenges/presentation/matrix_screen.dart';
 import '../../features/challenges/presentation/monster_screen.dart';
 import '../../features/challenges/presentation/tower_screen.dart';
@@ -170,6 +171,11 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'matrix',
                     pageBuilder: (c, s) => _subPage(s, const MatrixScreen()),
+                  ),
+                  GoRoute(
+                    path: 'bestiary',
+                    pageBuilder: (c, s) => _subPage(s, const BestiaryScreen()),
+                    routes: [_monsterRoute()],
                   ),
                   GoRoute(
                     path: 'redeem',

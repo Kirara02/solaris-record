@@ -88,6 +88,12 @@ class ExploreScreen extends StatelessWidget {
                         art: Assets.images.exploreMatrix,
                       ),
                       item(
+                        Icons.bug_report_outlined,
+                        t.explore.bestiary,
+                        t.explore.bestiaryDesc,
+                        AppRoutes.bestiary,
+                      ),
+                      item(
                         Icons.card_giftcard_outlined,
                         t.explore.redeem,
                         t.explore.redeemDesc,

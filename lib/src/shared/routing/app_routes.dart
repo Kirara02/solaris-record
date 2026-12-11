@@ -7,6 +7,7 @@ abstract final class AppRoutes {
   static const tower = '/explore/tower';
   static const whiwa = '/explore/whiwa';
   static const matrix = '/explore/matrix';
+  static const bestiary = '/explore/bestiary';
   static const settings = '/settings';
   static const appearance = '/settings/appearance';
   static const accounts = '/settings/accounts';
@@ -28,6 +29,7 @@ abstract final class AppRoutes {
   /// under that tool so the sidebar keeps it highlighted.
   static String towerMonster(int id) => '/explore/tower/monster/$id';
   static String whiwaMonster(int id) => '/explore/whiwa/monster/$id';
+  static String bestiaryMonster(int id) => '/explore/bestiary/monster/$id';
 }
 
 /// Paths of the bottom-bar tabs; every other route is a detail screen.

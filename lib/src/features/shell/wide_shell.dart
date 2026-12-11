@@ -88,6 +88,7 @@ class WideShell extends ConsumerWidget {
       (t.explore.tower, AppRoutes.tower),
       (t.explore.whiwa, AppRoutes.whiwa),
       (t.explore.matrix, AppRoutes.matrix),
+      (t.explore.bestiary, AppRoutes.bestiary),
       (t.explore.redeem, AppRoutes.redeem),
     ];
     final exploreLabels = [for (final e in exploreItems) e.$1];

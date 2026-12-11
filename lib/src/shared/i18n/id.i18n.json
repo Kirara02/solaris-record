@@ -515,7 +515,9 @@
     "matrix": "Endstate Matrix",
     "matrixDesc": "Buff, boss, dan target skor per siklus",
     "story": "Arsip cerita",
-    "storyDesc": "Cerita utama, rekan, dan event"
+    "storyDesc": "Cerita utama, rekan, dan event",
+    "bestiary": "Bestiari",
+    "bestiaryDesc": "Semua musuh dengan kelas, elemen, dan statistiknya"
   },
   "guide": {
     "title": "Panduan",
@@ -608,5 +610,12 @@
     "empty": "Belum ada cerita",
     "noResults": "Tidak ada cerita yang cocok",
     "notFound": "Cerita ini tidak punya teks"
+  },
+  "bestiary": {
+    "title": "Bestiari",
+    "search": "Cari musuh",
+    "all": "Semua",
+    "error": "Tidak bisa memuat musuh. Periksa koneksi lalu coba lagi.",
+    "noResults": "Tidak ada musuh yang cocok"
   }
 }
