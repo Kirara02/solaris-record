@@ -45,12 +45,17 @@ abstract final class AppMotion {
   /// Entrance for sheets and menus. The slow spatial spring is critically
   /// damped, so a surface never overshoots its own size and shows what is
   /// behind it. Null keeps the platform transition.
-  static AnimationStyle? surfaceEntrance(BuildContext context) =>
-      !context.isMornye && !MediaQuery.disableAnimationsOf(context)
-      ? AnimationStyle(
-          duration: _spatialSlow.duration,
-          curve: _spatialSlow,
-          reverseDuration: const Duration(milliseconds: 200),
-        )
-      : null;
+  static AnimationStyle? surfaceEntrance(BuildContext context) {
+    if (context.isMornye) return null;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return AnimationStyle.noAnimation;
+    }
+    return AnimationStyle(
+      duration: _spatialSlow.duration,
+      curve: _spatialSlow,
+      // Leaving plays the entrance back, so a surface retraces its path.
+      reverseCurve: _spatialSlow.flipped,
+      reverseDuration: const Duration(milliseconds: 200),
+    );
+  }
 }

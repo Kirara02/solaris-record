@@ -27,6 +27,7 @@ import '../../features/story/presentation/story_screen.dart';
 import '../../features/update/presentation/update_startup_check.dart';
 import '../theme/mornye_icons.dart';
 import '../theme/mornye_theme.dart';
+import 'app_page.dart';
 import 'app_routes.dart';
 
 export 'app_routes.dart';
@@ -38,30 +39,9 @@ part 'app_router.g.dart';
 Page<void> _page(GoRouterState state, Widget child) =>
     NoTransitionPage<void>(key: state.pageKey, child: child);
 
-// Settings sub-pages slide in slightly while fading, using only widgets-level
-// transitions.
+// Sub-pages push the way the active style does (see [AppPage]).
 Page<void> _subPage(GoRouterState state, Widget child) =>
-    CustomTransitionPage<void>(
-      key: state.pageKey,
-      child: child,
-      transitionDuration: const Duration(milliseconds: 250),
-      transitionsBuilder: (context, animation, secondary, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween(
-              begin: const Offset(0.04, 0),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
-      },
-    );
+    AppPage(key: state.pageKey, child: child);
 
 /// An enemy's detail, below the tool it was opened from. The tile that opened
 /// it can pass the enemy as `extra` to title the page while it loads.
