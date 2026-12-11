@@ -108,8 +108,11 @@ void main() {
     }
 
     Future<void> choose(WidgetTester tester, String label) async {
-      await tester.ensureVisible(find.text(label));
-      await tester.tap(find.text(label));
+      // The expressive button group draws each label twice (one copy sizes
+      // the segment), so take the first.
+      final segment = find.text(label).first;
+      await tester.ensureVisible(segment);
+      await tester.tap(segment);
       await tester.pump();
     }
 

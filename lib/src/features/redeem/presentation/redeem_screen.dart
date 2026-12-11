@@ -7,6 +7,7 @@ import '../../../shared/layout/window_size.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_loading_indicator.dart';
+import '../../../shared/widgets/app_refresh_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
 import '../../../shared/widgets/empty_state.dart';
@@ -30,7 +31,7 @@ class RedeemScreen extends ConsumerWidget {
     final lang = LocaleSettings.currentLocale.languageTag;
 
     return Scaffold(
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async {
           ref.invalidate(redeemCodesProvider);
           await ref
