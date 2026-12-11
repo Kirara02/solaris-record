@@ -513,7 +513,9 @@
     "whiwaDesc": "Stage, aturan, dan buff per season",
     "toggleGroup": "Tampilkan atau sembunyikan Jelajahi",
     "matrix": "Endstate Matrix",
-    "matrixDesc": "Buff, boss, dan target skor per siklus"
+    "matrixDesc": "Buff, boss, dan target skor per siklus",
+    "story": "Arsip cerita",
+    "storyDesc": "Cerita utama, rekan, dan event"
   },
   "guide": {
     "title": "Panduan",
@@ -597,5 +599,14 @@
     "escalation": "Eskalasi",
     "suggestedBuff": "Buff Disarankan",
     "characterBuffs": "Buff Karakter"
+  },
+  "story": {
+    "title": "Arsip cerita",
+    "search": "Cari cerita",
+    "spoilers": "Berisi spoiler cerita.",
+    "error": "Tidak bisa memuat cerita. Periksa koneksi lalu coba lagi.",
+    "empty": "Belum ada cerita",
+    "noResults": "Tidak ada cerita yang cocok",
+    "notFound": "Cerita ini tidak punya teks"
   }
 }

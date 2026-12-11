@@ -21,6 +21,8 @@ import '../../features/settings/presentation/logs_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/shell/app_shell.dart';
 import '../../features/stats/presentation/stats_screen.dart';
+import '../../features/story/presentation/story_reader_screen.dart';
+import '../../features/story/presentation/story_screen.dart';
 import '../../features/update/presentation/update_startup_check.dart';
 import '../theme/mornye_icons.dart';
 import '../theme/mornye_theme.dart';
@@ -137,6 +139,20 @@ GoRouter appRouter(Ref ref) {
                             s,
                             GuideDetailScreen(kind: kind, id: id),
                           );
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'story',
+                    pageBuilder: (c, s) => _subPage(s, const StoryScreen()),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        pageBuilder: (c, s) {
+                          final id = int.tryParse(s.pathParameters['id'] ?? '');
+                          if (id == null) return _page(s, const _NotFound());
+                          return _subPage(s, StoryReaderScreen(id: id));
                         },
                       ),
                     ],

@@ -69,6 +69,8 @@ final _cupertinoFor = <IconData, IconData>{
   Icons.explore_outlined: CupertinoIcons.compass,
   Icons.explore: CupertinoIcons.compass_fill,
   Icons.menu_book_outlined: CupertinoIcons.book,
+  Icons.auto_stories_outlined: CupertinoIcons.book_circle,
+  Icons.subdirectory_arrow_right: CupertinoIcons.arrow_turn_down_right,
   Icons.card_giftcard_outlined: CupertinoIcons.gift,
   Icons.place_outlined: CupertinoIcons.location,
   Icons.settings_outlined: CupertinoIcons.gear,

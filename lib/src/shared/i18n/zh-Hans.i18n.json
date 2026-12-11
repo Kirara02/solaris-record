@@ -513,7 +513,9 @@
     "whiwaDesc": "按赛季查看关卡、规则与增益",
     "toggleGroup": "展开或收起探索",
     "matrix": "终焉矩阵",
-    "matrixDesc": "按周期查看增益、首领与目标分数"
+    "matrixDesc": "按周期查看增益、首领与目标分数",
+    "story": "剧情档案",
+    "storyDesc": "主线、同伴与活动剧情"
   },
   "guide": {
     "title": "指南",
@@ -597,5 +599,14 @@
     "escalation": "升级",
     "suggestedBuff": "推荐增益",
     "characterBuffs": "角色增益"
+  },
+  "story": {
+    "title": "剧情档案",
+    "search": "搜索剧情",
+    "spoilers": "包含剧情剧透。",
+    "error": "无法加载剧情。请检查网络连接后重试。",
+    "empty": "暂无剧情",
+    "noResults": "没有匹配的剧情",
+    "notFound": "这段剧情没有文本"
   }
 }

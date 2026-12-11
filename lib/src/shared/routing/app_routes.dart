@@ -2,6 +2,7 @@ abstract final class AppRoutes {
   static const convene = '/convene';
   static const explore = '/explore';
   static const guide = '/explore/guide';
+  static const story = '/explore/story';
   static const redeem = '/explore/redeem';
   static const tower = '/explore/tower';
   static const whiwa = '/explore/whiwa';
@@ -17,6 +18,9 @@ abstract final class AppRoutes {
   /// Detail of a resonator or weapon opened from a pull, over the tab bar;
   /// [kind] is a `GuideKind` name.
   static String itemDetail(String kind, int id) => '/item/$kind/$id';
+
+  /// One story of the archive, read as a conversation.
+  static String storyRead(int id) => '/explore/story/$id';
 
   static String guideDetail(String kind, int id) => '/explore/guide/$kind/$id';
 
