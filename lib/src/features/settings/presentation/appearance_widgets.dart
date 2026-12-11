@@ -33,42 +33,62 @@ class MornyeAccentPicker extends StatelessWidget {
       MornyeAccent.pink: a.accentPink,
     };
     final brightness = Theme.of(context).brightness;
+
+    Widget swatch(MornyeAccent accent, double size) {
+      final color = MornyeTheme.accentColor(accent, brightness);
+      final foreground =
+          ThemeData.estimateBrightnessForColor(color) == Brightness.dark
+          ? Colors.white
+          : Colors.black;
+      final chosen = selected == accent;
+      return Semantics(
+        selected: chosen,
+        child: IconButton(
+          tooltip: labels[accent],
+          onPressed: () => onChanged(accent),
+          style: IconButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: foreground,
+            fixedSize: Size.square(size),
+            minimumSize: Size.square(size),
+            padding: EdgeInsets.zero,
+          ),
+          icon: chosen
+              ? AdaptiveIcon(Icons.check, size: size * 0.5)
+              : const SizedBox.shrink(),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final accent in MornyeAccent.values)
-            Builder(
-              builder: (context) {
-                final color = MornyeTheme.accentColor(accent, brightness);
-                final foreground =
-                    ThemeData.estimateBrightnessForColor(color) ==
-                        Brightness.dark
-                    ? Colors.white
-                    : Colors.black;
-                return Semantics(
-                  selected: selected == accent,
-                  child: IconButton(
-                    tooltip: labels[accent],
-                    onPressed: () => onChanged(accent),
-                    style: IconButton.styleFrom(
-                      backgroundColor: color,
-                      foregroundColor: foreground,
-                      minimumSize: const Size.square(48),
-                    ),
-                    icon: selected == accent
-                        ? const AdaptiveIcon(Icons.check)
-                        : const SizedBox.square(dimension: 24),
-                  ),
-                );
-              },
-            ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final count = MornyeAccent.values.length;
+          final width = constraints.maxWidth;
+          final roomy = width >= count * _full + (count - 1) * 8;
+          // A phone is a little too narrow for seven full swatches: shrink
+          // them to one row rather than leave the last one on its own.
+          final size = roomy
+              ? _full
+              : ((width - (count - 1) * 6) / count).clamp(_smallest, _full);
+          final swatches = [
+            for (final accent in MornyeAccent.values) swatch(accent, size),
+          ];
+          if (roomy || size * count > width) {
+            return Wrap(spacing: 8, runSpacing: 8, children: swatches);
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: swatches,
+          );
+        },
       ),
     );
   }
+
+  static const double _full = 48;
+  static const double _smallest = 36;
 }
 
 /// Slider for how clear the Mornye glass is, with a live glass sample over a
