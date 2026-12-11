@@ -4,6 +4,22 @@ Release notes, newest first. Each release needs a section headed `## <version>`
 (for example `## 1.0.1`) before its tag is pushed: the release workflow shows
 that section on the GitHub release and fails if it is missing.
 
+## 1.10.0
+
+A story archive and a bestiary join the Explore tab, and both styles follow the Mornye app more closely.
+
+### What's new
+- **Story archive.** Explore has a new Story tool: browse the main quests, companion stories and events by type and chapter, and read the full dialogue with speakers, narration and the replies you could pick. Spoilers can be hidden, and there is a search bar.
+- **Bestiary.** A new Bestiary lists every enemy with its class and element, with search and filters, and opens a detail page for each.
+- **Material style, like the Mornye app.** Cards, dialogs, sheets, menus, inputs, buttons, chips, tabs, switches and the snack bar share one component theme, the loading and pull-to-refresh indicators are the expressive ones, segmented choices are a connected button group, and the AMOLED theme uses neutral greys.
+- **Page transitions and scrolling.** Pages slide in with the platform's own motion (swipe back on iOS and in the Mornye style), and Android lists glide and bounce like the Mornye app.
+- **Mornye style details.** Selection haptics, an iOS 26 style confirmation panel, tighter large titles, and a tab bar that folds with a small spring and keeps a compact width on wide screens. The Material bottom bar no longer has a line above it.
+- **Appearance.** A live preview of the chosen style, a segmented control for the theme mode, and a Mornye accent picker that resizes to fit.
+
+### Notes
+- Updated drift, file_picker and other packages.
+- The new translations were machine-made and have not been reviewed by native speakers.
+
 ## 1.9.1
 
 The synced folder backup now works on macOS.
