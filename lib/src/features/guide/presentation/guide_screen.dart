@@ -128,19 +128,37 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               ),
             ],
           ),
-          if (_searching)
-            SliverAdaptivePadding(
-              clearBottomInset: false,
-              sliver: SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 4, bottom: 8),
-                  child: _SearchField(
-                    hint: t.guide.search,
-                    onChanged: (v) => _query.value = v,
-                  ),
+          // The field slides open and fades in, and folds away again.
+          SliverAdaptivePadding(
+            clearBottomInset: false,
+            sliver: SliverToBoxAdapter(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => SizeTransition(
+                  sizeFactor: animation,
+                  alignment: Alignment.topCenter,
+                  child: FadeTransition(opacity: animation, child: child),
                 ),
+                layoutBuilder: (current, previous) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [...previous, ?current],
+                ),
+                child: _searching
+                    ? Padding(
+                        key: const ValueKey('search'),
+                        padding: const EdgeInsets.only(top: 4, bottom: 8),
+                        child: _SearchField(
+                          hint: t.guide.search,
+                          onChanged: (v) => _query.value = v,
+                        ),
+                      )
+                    : const SizedBox.shrink(key: ValueKey('closed')),
               ),
             ),
+          ),
           SliverAdaptivePadding(
             clearBottomInset: false,
             bottom: 12,
