@@ -3,6 +3,7 @@ abstract final class AppRoutes {
   static const explore = '/explore';
   static const guide = '/explore/guide';
   static const story = '/explore/story';
+  static const team = '/explore/team';
   static const redeem = '/explore/redeem';
   static const tower = '/explore/tower';
   static const whiwa = '/explore/whiwa';

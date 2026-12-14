@@ -61,6 +61,12 @@ class ExploreScreen extends StatelessWidget {
                         AppRoutes.guide,
                       ),
                       item(
+                        Icons.groups_outlined,
+                        t.explore.team,
+                        t.explore.teamDesc,
+                        AppRoutes.team,
+                      ),
+                      item(
                         Icons.auto_stories_outlined,
                         t.explore.story,
                         t.explore.storyDesc,
