@@ -455,7 +455,12 @@
     "birthday": "Birthday",
     "region": "Region",
     "affiliation": "Affiliation",
-    "voiceActor": "Voice actor"
+    "voiceActor": "Voice actor",
+    "ascension": "Ascension materials",
+    "ascensionTotal": "Total",
+    "characterMaterials": "Character materials",
+    "skillMaterials": "Important skills",
+    "maxMaterials": "Max character and skills"
   },
   "update": {
     "title": "Update available",

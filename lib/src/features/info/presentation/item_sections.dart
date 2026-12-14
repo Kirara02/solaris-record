@@ -1,8 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/app_image_cache.dart';
+import '../../../data/providers.dart';
 import '../../../shared/i18n/gen/strings.g.dart';
+import '../../../shared/i18n/number_format.dart';
+import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/emphasized_text.dart';
@@ -190,6 +194,143 @@ class ItemChainGroup extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// Material totals as titled groups of cards. Names come from the item list,
+/// so they show once it loads.
+class ItemMaterialsGroup extends ConsumerWidget {
+  const ItemMaterialsGroup({
+    super.key,
+    required this.groups,
+    required this.lang,
+  });
+
+  final List<(String, List<ItemMaterial>)> groups;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final names = ref.watch(itemNamesProvider(lang)).value ?? const {};
+    return SettingsGroup(
+      connected: true,
+      children: [
+        for (final (title, materials) in groups)
+          if (materials.isNotEmpty)
+            _MaterialsRow(title: title, materials: materials, names: names),
+      ],
+    );
+  }
+}
+
+class _MaterialsRow extends StatelessWidget {
+  const _MaterialsRow({
+    required this.title,
+    required this.materials,
+    required this.names,
+  });
+
+  final String title;
+  final List<ItemMaterial> materials;
+  final Map<int, String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final m in materials)
+                  _MaterialTile(material: m, name: names[m.id]),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One material as a card: its icon on a dark tile, the count and the name
+/// below, and the quality colour on the border and underline.
+class _MaterialTile extends StatelessWidget {
+  const _MaterialTile({required this.material, this.name});
+
+  final ItemMaterial material;
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = rarityColor(scheme, material.quality.clamp(1, 5));
+    return Container(
+      width: 92,
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: color.withValues(alpha: 0.1),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: Colors.black.withValues(alpha: 0.35),
+              border: Border(bottom: BorderSide(color: color, width: 2.5)),
+            ),
+            child: material.iconUrl == null
+                ? null
+                : CachedNetworkImage(
+                    cacheManager: AppImageCache.instance,
+                    imageUrl: material.iconUrl!,
+                    memCacheWidth: 160,
+                    fadeInDuration: Duration.zero,
+                    placeholder: (_, _) => const SizedBox.shrink(),
+                    errorWidget: (_, _, _) => const SizedBox.shrink(),
+                  ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${formatNumber(material.count)}×',
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (name != null)
+            Text(
+              name!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                height: 1.2,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Birthday, region, affiliation and the voice actor for [lang].

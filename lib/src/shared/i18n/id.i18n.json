@@ -451,7 +451,12 @@
     "birthday": "Ulang tahun",
     "region": "Wilayah",
     "affiliation": "Afiliasi",
-    "voiceActor": "Pengisi suara"
+    "voiceActor": "Pengisi suara",
+    "ascension": "Material ascension",
+    "ascensionTotal": "Total",
+    "characterMaterials": "Material karakter",
+    "skillMaterials": "Skill penting",
+    "maxMaterials": "Karakter dan skill maksimal"
   },
   "update": {
     "title": "Pembaruan tersedia",

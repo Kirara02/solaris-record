@@ -70,6 +70,19 @@ class ItemGallery {
   String? captionAt(int i) => i < captions.length ? captions[i] : null;
 }
 
+/// One material an ascension takes, as the API lists it.
+class ItemMaterial {
+  const ItemMaterial(this.id, this.count, {this.iconUrl, this.quality = 0});
+
+  /// The item id, which names it in the item list.
+  final int id;
+  final int count;
+  final String? iconUrl;
+
+  /// Quality 1 to 5, as for item rarity.
+  final int quality;
+}
+
 /// Reference info for a resonator or weapon (not tied to any pull).
 class ItemInfo {
   const ItemInfo({
@@ -87,6 +100,9 @@ class ItemInfo {
     this.stats = const [],
     this.gallery = const [],
     this.chain = const [],
+    this.ascension = const [],
+    this.skillMaterials = const [],
+    this.maxMaterials = const [],
     this.profile,
   });
 
@@ -110,6 +126,15 @@ class ItemInfo {
 
   /// Resonance chain, S1 first (resonators only).
   final List<ItemChainNode> chain;
+
+  /// Everything the ascensions take, summed.
+  final List<ItemMaterial> ascension;
+
+  /// Levelling the main skills to the top, summed (resonators only).
+  final List<ItemMaterial> skillMaterials;
+
+  /// Ascensions, every skill and the forte tree together (resonators only).
+  final List<ItemMaterial> maxMaterials;
 
   final ItemProfile? profile;
 }
@@ -208,9 +233,105 @@ ItemInfo? parseCharacter(Map<String, dynamic> json) {
             iconUrl: encoreAssetUrl(n['NodeIcon']),
           ),
     ],
+    ascension: _characterAscension(json['Breaches']),
+    skillMaterials: _skillLevelling(json['Skills']),
+    maxMaterials: sumMaterials([
+      ..._characterAscension(json['Breaches']),
+      ..._skillLevelling(json['Skills']),
+      ..._otherSkillCosts(json['Skills'], json['SkillTree']),
+    ]),
     profile: _profile(json['favorRole']),
   );
 }
+
+ItemMaterial? _material(Object? raw) {
+  if (raw is! Map || raw['Key'] is! num || raw['Value'] is! num) return null;
+  final count = (raw['Value'] as num).toInt();
+  if (count <= 0) return null;
+  return ItemMaterial(
+    (raw['Key'] as num).toInt(),
+    count,
+    iconUrl: encoreAssetUrl(raw['Icon']),
+    quality: (raw['QualityId'] as num?)?.toInt() ?? 0,
+  );
+}
+
+List<ItemMaterial> _materials(Object? items) => [
+  for (final m in _list(items)) ?_material(m),
+];
+
+/// Adds up materials by item id, Shell Credit first and then by item id.
+List<ItemMaterial> sumMaterials(Iterable<ItemMaterial> all) {
+  final byId = <int, ItemMaterial>{};
+  for (final m in all) {
+    final have = byId[m.id];
+    byId[m.id] = have == null
+        ? m
+        : ItemMaterial(
+            m.id,
+            have.count + m.count,
+            iconUrl: have.iconUrl ?? m.iconUrl,
+            quality: have.quality,
+          );
+  }
+  final list = byId.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+  return [...list.where((m) => m.id == 2), ...list.where((m) => m.id != 2)];
+}
+
+/// What a resonator's breaches take in all.
+List<ItemMaterial> _characterAscension(Object? raw) => sumMaterials([
+  for (final b in _list(raw))
+    if (b is Map) ..._materials(b['Items']),
+]);
+
+/// The five skills that level from 1 to 10 (basic attack, skill, liberation,
+/// intro and forte circuit), summed.
+List<ItemMaterial> _skillLevelling(Object? skills) => sumMaterials([
+  for (final s in _list(skills))
+    if (s is Map && _list(s['Consumes']).length > 1)
+      for (final level in _list(s['Consumes']))
+        if (level is Map) ..._materials(level['Consume']),
+]);
+
+/// What the inherent skills and the forte tree nodes take.
+List<ItemMaterial> _otherSkillCosts(Object? skills, Object? tree) => [
+  for (final s in _list(skills))
+    if (s is Map && _list(s['Consumes']).length == 1)
+      for (final level in _list(s['Consumes']))
+        if (level is Map) ..._materials(level['Consume']),
+  for (final n in _list(tree))
+    if (n is Map) ..._materials(n['Consume']),
+];
+
+/// A weapon's breaches take their materials from `Items`, with the Shell
+/// Credit cost apart in `GoldConsume`.
+List<ItemMaterial> _weaponAscension(Object? raw) {
+  final all = <ItemMaterial>[];
+  var gold = 0;
+  for (final b in _list(raw)) {
+    if (b is! Map) continue;
+    all.addAll(_materials(b['Items']));
+    final g = b['GoldConsume'];
+    if (g is num) gold += g.toInt();
+  }
+  if (gold > 0) {
+    all.add(
+      ItemMaterial(
+        _shellCreditId,
+        gold,
+        iconUrl: encoreAssetUrl(_shellCreditIcon),
+        quality: 3,
+      ),
+    );
+  }
+  return sumMaterials(all);
+}
+
+/// Shell Credit, which a resonator lists among its materials but a weapon
+/// keeps in a field of its own.
+const _shellCreditId = 2;
+const _shellCreditIcon =
+    '/Game/Aki/UI/UIResources/Common/Image/IconA/T_IconA_hsb_UI';
 
 ItemProfile? _profile(Object? raw) {
   if (raw is! Map) return null;
@@ -343,6 +464,7 @@ ItemInfo? parseWeapon(Map<String, dynamic> json) {
       for (final p in _list(json['Properties']))
         if (p is Map) ?_weaponStat(p),
     ],
+    ascension: _weaponAscension(json['Breaches']),
     gallery: [
       ItemGallery(ItemGalleryKind.icon, _urls([json['IconBig']])),
     ].where((g) => g.urls.isNotEmpty).toList(),

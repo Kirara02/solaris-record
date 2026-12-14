@@ -98,5 +98,17 @@ Future<ItemInfo?> itemInfo(
   }
 }
 
+/// Item names in [lang] by item id (materials, currency). Kept alive: the list
+/// is large and only read when an ascension is shown.
+@Riverpod(keepAlive: true, retry: _noRetry)
+Future<Map<int, String>> itemNames(Ref ref, String lang) async {
+  try {
+    return await ref.watch(encoreInfoServiceProvider).itemNames(lang);
+  } on Object catch (e, st) {
+    Logger('info').warning('Item names failed lang=$lang', e, st);
+    rethrow;
+  }
+}
+
 @Riverpod(keepAlive: true)
 UrlOpener urlOpener(Ref ref) => const UrlOpener();

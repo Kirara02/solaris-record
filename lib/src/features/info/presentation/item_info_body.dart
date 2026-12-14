@@ -161,6 +161,23 @@ class ItemInfoBody extends StatelessWidget {
           ),
         if (info.skills.isNotEmpty)
           section(t.info.skills, ItemSkillsGroup(skills: info.skills)),
+        if (info.ascension.isNotEmpty)
+          section(
+            t.info.ascension,
+            ItemMaterialsGroup(
+              lang: lang,
+              groups: [
+                (
+                  isResonator
+                      ? t.info.characterMaterials
+                      : t.info.ascensionTotal,
+                  info.ascension,
+                ),
+                (t.info.skillMaterials, info.skillMaterials),
+                (t.info.maxMaterials, info.maxMaterials),
+              ],
+            ),
+          ),
         if (info.chain.isNotEmpty)
           section(t.info.chain, ItemChainGroup(chain: info.chain)),
         if (info.profile != null)

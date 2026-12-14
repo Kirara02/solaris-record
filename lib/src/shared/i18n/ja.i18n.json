@@ -451,7 +451,12 @@
     "birthday": "誕生日",
     "region": "地域",
     "affiliation": "所属",
-    "voiceActor": "声優"
+    "voiceActor": "声優",
+    "ascension": "突破素材",
+    "ascensionTotal": "合計",
+    "characterMaterials": "キャラクター素材",
+    "skillMaterials": "主要スキル",
+    "maxMaterials": "キャラクターとスキル最大"
   },
   "update": {
     "title": "アップデートがあります",

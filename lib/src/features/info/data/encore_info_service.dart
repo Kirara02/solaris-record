@@ -57,6 +57,26 @@ class EncoreInfoService {
     }
   }
 
+  /// The names of every item in [lang] by item id, for the materials an
+  /// ascension lists. Falls back to English when the API has nothing
+  /// translated.
+  Future<Map<int, String>> itemNames(String lang) async {
+    final wanted = encoreLanguages.contains(lang) ? lang : 'en';
+    final names = await _itemNamesIn(wanted);
+    if (names.isNotEmpty || wanted == 'en') return names;
+    return _itemNamesIn('en');
+  }
+
+  Future<Map<int, String>> _itemNamesIn(String lang) async {
+    final json = jsonDecode(await _loadJson('$apiBase/$lang/item'));
+    final rows = json is Map ? json['itemList'] : null;
+    return {
+      for (final row in rows is List ? rows : const [])
+        if (row is Map && row['Id'] is num && row['Name'] is String)
+          (row['Id'] as num).toInt(): row['Name'] as String,
+    };
+  }
+
   static ItemInfo? _parse(ItemKind kind, String body) {
     final json = jsonDecode(body);
     if (json is! Map<String, dynamic>) return null;

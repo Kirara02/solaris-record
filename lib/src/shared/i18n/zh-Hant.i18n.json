@@ -451,7 +451,12 @@
     "birthday": "生日",
     "region": "地區",
     "affiliation": "所屬",
-    "voiceActor": "配音"
+    "voiceActor": "配音",
+    "ascension": "突破材料",
+    "ascensionTotal": "合計",
+    "characterMaterials": "角色材料",
+    "skillMaterials": "主要技能",
+    "maxMaterials": "角色與技能滿級"
   },
   "update": {
     "title": "有可用更新",
