@@ -539,6 +539,7 @@
       "other": "{n} weapons"
     },
     "echo": "Echo",
+    "cost": "Cost {n}",
     "search": "Search by name",
     "noResults": "Nothing matches your search.",
     "error": "Couldn't load the list. Check your connection and try again.",

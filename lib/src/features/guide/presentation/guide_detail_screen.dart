@@ -22,6 +22,7 @@ import '../../settings/settings_providers.dart';
 import '../domain/guide_entry.dart';
 import '../guide_providers.dart';
 import 'echo_damage_info.dart';
+import 'echo_labels.dart';
 import 'echo_skill_level.dart';
 
 /// Full-screen details of one guide entry. Resonators and weapons reuse the
@@ -216,6 +217,8 @@ class _EchoBodyState extends State<_EchoBody> {
               GameIcon(info.elementIconUrl, size: 28),
             StatusBadge(label: t.guide.echo),
             if (info.className != null) StatusBadge(label: info.className!),
+            if (info.echoClass != null)
+              StatusBadge(label: t.guide.cost(n: echoCost(info.echoClass!))),
             if (info.elementName != null)
               StatusBadge(
                 label: '${t.info.element}: ${info.elementName}',

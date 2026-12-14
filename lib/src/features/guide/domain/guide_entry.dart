@@ -266,6 +266,7 @@ class EchoInfo {
     required this.name,
     this.elementName,
     this.className,
+    this.echoClass,
     this.family,
     this.place,
     this.mainStats,
@@ -286,6 +287,9 @@ class EchoInfo {
 
   /// "Common Class", "Overlord Class", ...
   final String? className;
+
+  /// The class as the list gives it: 0 common to 3 calamity. Sets the cost.
+  final int? echoClass;
 
   /// "Mutant Fauna", ...
   final String? family;
@@ -429,6 +433,7 @@ EchoInfo? parseEcho(Map<String, dynamic> json) {
     name: name,
     elementName: _name(json['Element']),
     className: _str(handbook['Intensity']),
+    echoClass: json['Rarity'] is num ? (json['Rarity'] as num).toInt() : null,
     family: _str(handbook['TypeDescrtption']),
     place: _str(handbook['Place']),
     mainStats: clean(handbook['Descrtption1']),

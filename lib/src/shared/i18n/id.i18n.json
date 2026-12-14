@@ -533,6 +533,7 @@
       "other": "{n} senjata"
     },
     "echo": "Echo",
+    "cost": "Biaya {n}",
     "search": "Cari berdasarkan nama",
     "noResults": "Tidak ada yang cocok dengan pencarian.",
     "error": "Daftar tidak bisa dimuat. Periksa koneksi lalu coba lagi.",

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/app_image_cache.dart';
 import '../../../data/providers.dart';
+import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/routing/app_routes.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -109,6 +110,12 @@ class GuideCard extends ConsumerWidget {
                 ),
               ),
             ),
+            if (entry.kind == GuideKind.echo)
+              Positioned(
+                top: 6,
+                left: 6,
+                child: _CostBadge(echoCost(entry.rarity)),
+              ),
             Positioned(
               top: 6,
               right: 6,
@@ -159,6 +166,29 @@ class GuideCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The cost of an echo in a small dark pill, over the art like the badges.
+class _CostBadge extends StatelessWidget {
+  const _CostBadge(this.cost);
+
+  final int cost;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 22,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Colors.black54,
+      borderRadius: BorderRadius.circular(11),
+    ),
+    child: Text(
+      context.t.guide.cost(n: cost),
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+    ),
+  );
 }
 
 /// Small dark disc holding a game icon; game art is drawn light, so the dark

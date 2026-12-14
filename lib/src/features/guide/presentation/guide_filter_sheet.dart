@@ -185,7 +185,9 @@ class _FilterBodyState extends State<_FilterBody> {
           section(kind == GuideKind.echo ? t.guide.kClass : t.guide.rarity, [
             for (final r in rarities)
               AppChoiceChip(
-                label: kind == GuideKind.echo ? echoClassLabel(t, r) : '$r',
+                label: kind == GuideKind.echo
+                    ? '${echoClassLabel(t, r)} · ${t.guide.cost(n: echoCost(r))}'
+                    : '$r',
                 trailing: kind == GuideKind.echo
                     ? null
                     : AdaptiveIcon(
