@@ -20,6 +20,7 @@ import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
+import '../../../shared/widgets/emphasized_text.dart';
 import '../../../shared/widgets/error_card.dart';
 import '../../../shared/widgets/glass_menu.dart';
 import '../../guide/domain/guide_entry.dart';
@@ -939,7 +940,11 @@ class _TextBlock extends StatelessWidget {
           if (body != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(body!, style: Theme.of(context).textTheme.bodyMedium),
+              child: EmphasizedText(
+                body!,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onSurfaceVariant),
+              ),
             ),
         ],
       ),
@@ -1005,10 +1010,11 @@ class _SetEffects extends ConsumerWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        TextSpan(text: text),
+                        ...emphasizeNumbers(text, color: scheme.onSurface),
                       ],
                     ),
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),
               ),

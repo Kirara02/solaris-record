@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
+import '../../../shared/widgets/emphasized_text.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_card.dart';
 import '../../../shared/widgets/settings_group.dart';
@@ -266,9 +267,11 @@ class _EchoBodyState extends State<_EchoBody> {
                         const SizedBox(width: 12),
                       ],
                       Expanded(
-                        child: Text(
+                        child: EmphasizedText(
                           info.skillTextAt(_skillLevel) ?? info.skill!,
-                          style: theme.textTheme.bodyMedium,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
@@ -294,6 +297,7 @@ class _EchoBodyState extends State<_EchoBody> {
                       for (final (pieces, text) in set.effects)
                         '${t.guide.pieces(n: pieces)}: $text',
                     ].join('\n'),
+                    emphasizeNumbers: true,
                     showDivider: i != info.sets.length - 1,
                   ),
               ],

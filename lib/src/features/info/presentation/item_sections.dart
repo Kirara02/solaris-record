@@ -5,6 +5,7 @@ import '../../../data/app_image_cache.dart';
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/mornye_icons.dart';
+import '../../../shared/widgets/emphasized_text.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../domain/item_info.dart';
 
@@ -107,7 +108,7 @@ class _DetailRowState extends State<_DetailRow> {
                           AnimatedSize(
                             duration: const Duration(milliseconds: 180),
                             alignment: Alignment.topCenter,
-                            child: Text(
+                            child: EmphasizedText(
                               description,
                               maxLines: long && !_open ? _foldedLines : null,
                               overflow: long && !_open

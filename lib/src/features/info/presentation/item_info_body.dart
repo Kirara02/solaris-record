@@ -146,6 +146,7 @@ class ItemInfoBody extends StatelessWidget {
                   icon: Icons.auto_fix_high,
                   title: info.effectName ?? t.info.effect,
                   subtitle: info.effectDescription,
+                  emphasizeNumbers: true,
                   showDivider: false,
                 ),
               ],

@@ -7,6 +7,7 @@ import '../theme/haptics.dart';
 import '../theme/mornye_icons.dart';
 import '../theme/mornye_theme.dart';
 import './app_choice_chip.dart';
+import './emphasized_text.dart';
 
 /// Surface tint shared by grouped containers: the page surface nudged toward
 /// black (light) or white (dark), so groups read as raised without shadows.
@@ -180,6 +181,7 @@ class SettingsItem extends StatelessWidget {
     this.titleStyle,
     this.badge,
     this.subtitle,
+    this.emphasizeNumbers = false,
     this.footer,
     this.trailing,
     this.onTap,
@@ -200,6 +202,10 @@ class SettingsItem extends StatelessWidget {
   /// Small label after the title (e.g. a Beta tag).
   final String? badge;
   final String? subtitle;
+
+  /// Shows the percentages and seconds of the subtitle in bold, for game
+  /// effect descriptions.
+  final bool emphasizeNumbers;
   final Widget? footer;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -293,12 +299,19 @@ class SettingsItem extends StatelessWidget {
                             ),
                           if (subtitle != null) ...[
                             const SizedBox(height: 2),
-                            Text(
-                              subtitle!,
-                              style: text.bodyMedium?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
+                            emphasizeNumbers
+                                ? EmphasizedText(
+                                    subtitle!,
+                                    style: text.bodyMedium?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  )
+                                : Text(
+                                    subtitle!,
+                                    style: text.bodyMedium?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
                           ],
                           if (footer != null) ...[
                             const SizedBox(height: 8),
