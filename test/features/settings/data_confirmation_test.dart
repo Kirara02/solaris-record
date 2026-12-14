@@ -14,6 +14,8 @@ import 'package:solaris_record_app/src/features/stats/domain/pool_type.dart';
 import 'package:solaris_record_app/src/shared/i18n/gen/strings.g.dart';
 import 'package:solaris_record_app/src/shared/widgets/confirm_dialog.dart';
 
+import '../../support/app_harness.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -57,6 +59,7 @@ void main() {
   testWidgets('data screen asks before clearing cache or deleting data', (
     tester,
   ) async {
+    mockPathProvider();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase(NativeDatabase.memory());
