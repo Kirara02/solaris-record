@@ -460,7 +460,8 @@
     "ascensionTotal": "Total",
     "characterMaterials": "Character materials",
     "skillMaterials": "Important skills",
-    "maxMaterials": "Max character and skills"
+    "maxMaterials": "Max character and skills",
+    "rank": "Rank"
   },
   "update": {
     "title": "Update available",

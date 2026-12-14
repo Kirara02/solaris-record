@@ -456,7 +456,8 @@
     "ascensionTotal": "合計",
     "characterMaterials": "キャラクター素材",
     "skillMaterials": "主要スキル",
-    "maxMaterials": "キャラクターとスキル最大"
+    "maxMaterials": "キャラクターとスキル最大",
+    "rank": "精錬"
   },
   "update": {
     "title": "アップデートがあります",

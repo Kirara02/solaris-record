@@ -456,7 +456,8 @@
     "ascensionTotal": "Total",
     "characterMaterials": "Material karakter",
     "skillMaterials": "Skill penting",
-    "maxMaterials": "Karakter dan skill maksimal"
+    "maxMaterials": "Karakter dan skill maksimal",
+    "rank": "Rank"
   },
   "update": {
     "title": "Pembaruan tersedia",

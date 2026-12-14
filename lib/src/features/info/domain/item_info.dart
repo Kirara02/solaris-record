@@ -508,3 +508,18 @@ List<dynamic> _list(Object? v) => switch (v) {
   Map() => v.values.toList(),
   _ => const [],
 };
+
+/// [text] with each run of five values a weapon passive lists
+/// (`4%/5%/6%/7%/8%`) cut down to the one of [rank]. A text without such a
+/// run is returned as it is.
+String weaponTextAtRank(String text, int rank) {
+  final run = RegExp(r'\d+(?:\.\d+)?%?(?:/\d+(?:\.\d+)?%?){4}');
+  return text.replaceAllMapped(run, (m) {
+    final values = m[0]!.split('/');
+    return values[(rank - 1).clamp(0, values.length - 1).toInt()];
+  });
+}
+
+/// Whether [text] lists values per weapon rank, so a rank can be chosen.
+bool hasWeaponRanks(String? text) =>
+    text != null && weaponTextAtRank(text, 1) != text;

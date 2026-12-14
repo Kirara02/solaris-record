@@ -456,7 +456,8 @@
     "ascensionTotal": "合計",
     "characterMaterials": "角色材料",
     "skillMaterials": "主要技能",
-    "maxMaterials": "角色與技能滿級"
+    "maxMaterials": "角色與技能滿級",
+    "rank": "精煉"
   },
   "update": {
     "title": "有可用更新",
