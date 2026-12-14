@@ -18,9 +18,12 @@ import 'echo_labels.dart';
 /// fade, element and weapon badges in the top right, and a rarity-coloured
 /// edge along the bottom.
 class GuideCard extends ConsumerWidget {
-  const GuideCard({super.key, required this.entry});
+  const GuideCard({super.key, required this.entry, this.onTap});
 
   final GuideEntry entry;
+
+  /// Replaces opening the guide detail, for a card used as a picker.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,8 +74,9 @@ class GuideCard extends ConsumerWidget {
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () =>
-            context.go(AppRoutes.guideDetail(entry.kind.name, entry.id)),
+        onTap:
+            onTap ??
+            () => context.go(AppRoutes.guideDetail(entry.kind.name, entry.id)),
         child: Stack(
           fit: StackFit.expand,
           children: [
