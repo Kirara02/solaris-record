@@ -59,7 +59,7 @@ class GuideCard extends ConsumerWidget {
       return CachedNetworkImage(
         cacheManager: AppImageCache.instance,
         imageUrl: url,
-        fit: portrait != null ? BoxFit.cover : BoxFit.contain,
+        fit: portrait != null || !isResonator ? BoxFit.cover : BoxFit.contain,
         alignment: Alignment.topCenter,
         memCacheWidth: 400,
         fadeInDuration: const Duration(milliseconds: 150),
@@ -69,6 +69,11 @@ class GuideCard extends ConsumerWidget {
         ),
       );
     }
+
+    // Weapon and echo icons are square: the art takes the full width at the
+    // top and the name sits in a strip below, so nothing is cropped or left
+    // empty. Resonators keep the tall portrait with the name over the art.
+    final squareArt = !isResonator && url != null;
 
     return Material(
       color: scheme.surfaceContainerHigh,
@@ -81,35 +86,68 @@ class GuideCard extends ConsumerWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    color.withValues(alpha: 0.10),
-                    color.withValues(alpha: 0.35),
-                  ],
-                ),
-              ),
-              child: Padding(
-                padding: portrait != null || url == null
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.fromLTRB(10, 10, 10, 44),
-                child: art(),
-              ),
-            ),
-            const Positioned.fill(
-              child: DecoratedBox(
+            if (squareArt)
+              Column(
+                children: [
+                  AspectRatio(
+                    aspectRatio: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            color.withValues(alpha: 0.10),
+                            color.withValues(alpha: 0.35),
+                          ],
+                        ),
+                      ),
+                      child: art(),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      color: Colors.black.withValues(alpha: 0.72),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                      child: MarqueeText(
+                        entry.name,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
+              DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.center,
+                    begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x00000000), Color(0xCC000000)],
+                    colors: [
+                      color.withValues(alpha: 0.10),
+                      color.withValues(alpha: 0.35),
+                    ],
+                  ),
+                ),
+                child: Padding(padding: EdgeInsets.zero, child: art()),
+              ),
+            if (!squareArt)
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.center,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0xCC000000)],
+                    ),
                   ),
                 ),
               ),
-            ),
             if (entry.kind == GuideKind.echo)
               Positioned(
                 top: 6,
@@ -131,18 +169,19 @@ class GuideCard extends ConsumerWidget {
                 ],
               ),
             ),
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 10,
-              child: MarqueeText(
-                entry.name,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
+            if (!squareArt)
+              Positioned(
+                left: 8,
+                right: 8,
+                bottom: 10,
+                child: MarqueeText(
+                  entry.name,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
             Positioned(
               left: 0,
               right: 0,

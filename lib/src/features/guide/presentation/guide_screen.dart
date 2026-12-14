@@ -273,9 +273,12 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
 }
 
 SliverGrid _guideGrid(List<GuideEntry> entries) => SliverGrid.builder(
-  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
     maxCrossAxisExtent: 170,
-    childAspectRatio: 0.72,
+    // Weapons and echoes are square art over a name strip, so shorter.
+    childAspectRatio: entries.firstOrNull?.kind == GuideKind.resonator
+        ? 0.72
+        : 0.82,
     mainAxisSpacing: 10,
     crossAxisSpacing: 10,
   ),
