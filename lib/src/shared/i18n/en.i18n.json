@@ -534,6 +534,10 @@
       "one": "{n} echo",
       "other": "{n} echoes"
     },
+    "weaponCount(plural)": {
+      "one": "{n} weapon",
+      "other": "{n} weapons"
+    },
     "echo": "Echo",
     "search": "Search by name",
     "noResults": "Nothing matches your search.",
@@ -560,7 +564,10 @@
     "element": "Element",
     "weapon": "Weapon",
     "rarity": "Rarity",
-    "class": "Class"
+    "class": "Class",
+    "sort": "Sort",
+    "newestFirst": "Newest first",
+    "oldestFirst": "Oldest first"
   },
   "redeem": {
     "title": "Redeem Code",

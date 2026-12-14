@@ -529,6 +529,9 @@
     "echoCount(plural)": {
       "other": "{n} 个"
     },
+    "weaponCount(plural)": {
+      "other": "{n}个"
+    },
     "echo": "声骸",
     "search": "按名称搜索",
     "noResults": "没有符合搜索的内容。",
@@ -555,7 +558,10 @@
     "element": "属性",
     "weapon": "武器",
     "rarity": "稀有度",
-    "class": "等级"
+    "class": "等级",
+    "sort": "排序",
+    "newestFirst": "最新优先",
+    "oldestFirst": "最早优先"
   },
   "redeem": {
     "title": "兑换码",

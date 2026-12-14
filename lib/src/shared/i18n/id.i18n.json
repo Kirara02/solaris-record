@@ -529,6 +529,9 @@
     "echoCount(plural)": {
       "other": "{n} echo"
     },
+    "weaponCount(plural)": {
+      "other": "{n} senjata"
+    },
     "echo": "Echo",
     "search": "Cari berdasarkan nama",
     "noResults": "Tidak ada yang cocok dengan pencarian.",
@@ -555,7 +558,10 @@
     "element": "Elemen",
     "weapon": "Senjata",
     "rarity": "Kelangkaan",
-    "class": "Kelas"
+    "class": "Kelas",
+    "sort": "Urutkan",
+    "newestFirst": "Terbaru dulu",
+    "oldestFirst": "Terlama dulu"
   },
   "redeem": {
     "title": "Kode Tukar",

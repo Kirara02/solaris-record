@@ -109,8 +109,8 @@ Future<List<TeamSetOption>> teamSetOptions(Ref ref, String lang) async {
   );
   return [
     for (final g in groupEchoesBySonata(echoes))
-      if (g.entries.isNotEmpty && g.sonata.id != null)
-        TeamSetOption(g.sonata, g.entries.first.id),
+      if (g.entries.isNotEmpty && g.facet.id != null)
+        TeamSetOption(g.facet, g.entries.first.id),
   ];
 }
 
