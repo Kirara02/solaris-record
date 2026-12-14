@@ -15,6 +15,7 @@ import '../../../shared/widgets/settings_group.dart';
 import '../domain/overview_stats.dart';
 import '../stats_providers.dart';
 import 'five_star_timeline.dart';
+import 'pool_icon.dart';
 import 'stat_cards.dart';
 
 /// Slivers of the global overview: totals, rarity and type distributions, and
@@ -257,6 +258,10 @@ class _PityBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
+              if (poolTideIconUrl(summary.pool) != null) ...[
+                PoolIcon(summary.pool, size: 22),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 child: Text(
                   summary.pool.label(t),
@@ -338,6 +343,10 @@ class _TopRarityBars extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      if (poolTideIconUrl(p.pool) != null) ...[
+                        PoolIcon(p.pool, size: 20),
+                        const SizedBox(width: 8),
+                      ],
                       Expanded(
                         child: Text(
                           p.pool.label(t),
