@@ -59,6 +59,15 @@ class TeamBookController extends _$TeamBookController {
   Future<void> setWeapon(int slot, int? weaponId) =>
       _editMember(slot, (m) => m.withWeapon(weaponId));
 
+  Future<void> setSequence(int slot, int n) =>
+      _editMember(slot, (m) => m.withSequence(n));
+
+  Future<void> setWeaponRank(int slot, int n) =>
+      _editMember(slot, (m) => m.withWeaponRank(n));
+
+  Future<void> setEchoLevel(int slot, int n) =>
+      _editMember(slot, (m) => m.withEchoLevel(n));
+
   Future<void> removeSet(int slot, int setId) =>
       _editMember(slot, (m) => m.removeSet(setId));
 

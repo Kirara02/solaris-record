@@ -343,6 +343,7 @@ class TeamScreen extends ConsumerWidget {
                     final m = plan.slots[i];
                     if (m == null) return const SizedBox.shrink();
                     return _DetailCard(
+                      slot: i,
                       member: m,
                       lang: lang,
                       entry: roster
@@ -706,12 +707,6 @@ class _SetsTile extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 2),
                           child: _SetIcon(url: facets[p.setId]?.iconUrl),
                         ),
-                      const SizedBox(width: 4),
-                      Text(
-                        picks.map((p) => p.pieces).join('+'),
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
                     ],
                   ),
           ),
@@ -746,11 +741,13 @@ class _SetIcon extends StatelessWidget {
 /// weapon passive, the main echo's skill and the effects of the sets.
 class _DetailCard extends ConsumerWidget {
   const _DetailCard({
+    required this.slot,
     required this.member,
     required this.lang,
     required this.entry,
   });
 
+  final int slot;
   final TeamMember member;
   final String lang;
   final GuideEntry? entry;
@@ -759,6 +756,7 @@ class _DetailCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final scheme = Theme.of(context).colorScheme;
+    final notifier = ref.read(teamBookControllerProvider.notifier);
     final info = ref.watch(
       itemInfoProvider(member.resonatorId, 'resonator', lang),
     );
@@ -790,6 +788,12 @@ class _DetailCard extends ConsumerWidget {
                 ?.copyWith(color: scheme.primary),
           ),
           const SizedBox(height: 8),
+          _Levels(
+            labels: [for (var n = 0; n <= teamMaxSequence; n++) 'S$n'],
+            selected: member.sequence,
+            first: 0,
+            onSelected: (n) => notifier.setSequence(slot, n),
+          ),
           if (info.isLoading)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
@@ -804,19 +808,47 @@ class _DetailCard extends ConsumerWidget {
                     '${s.type == _handoverTypes.first ? t.team.outro : t.team.intro} · ${s.name}',
                 body: s.description,
               ),
+          // The chain nodes up to the chosen sequence.
+          for (final (i, node) in [
+            ...?info.value?.chain,
+          ].take(member.sequence).indexed)
+            _TextBlock(
+              heading: 'S${i + 1} · ${node.name}',
+              body: node.description,
+            ),
           if (weapon?.value case final w?)
-            if (w.effectName != null || w.effectDescription != null)
+            if (w.effectName != null || w.effectDescription != null) ...[
               _TextBlock(
                 heading: '${t.team.weapon} · ${w.name}',
                 subheading: w.effectName,
-                body: w.effectDescription,
+                body: w.effectDescription == null
+                    ? null
+                    : weaponTextAtRank(w.effectDescription!, member.weaponRank),
               ),
+              if (hasWeaponRanks(w.effectDescription))
+                _Levels(
+                  labels: [for (var n = 1; n <= teamMaxWeaponRank; n++) 'R$n'],
+                  selected: member.weaponRank,
+                  first: 1,
+                  onSelected: (n) => notifier.setWeaponRank(slot, n),
+                ),
+            ],
           if (echo?.value case final e?)
-            if (e.skill != null)
+            if (e.skill != null) ...[
               _TextBlock(
                 heading: '${t.team.mainEcho} · ${e.name}',
-                body: e.skill,
+                body: e.skillTextAt(member.echoLevel),
               ),
+              if (e.skillLevels.length >= 2)
+                _Levels(
+                  labels: [
+                    for (var n = 1; n <= e.skillLevels.length; n++) 'Lv.$n',
+                  ],
+                  selected: member.echoLevel,
+                  first: 1,
+                  onSelected: (n) => notifier.setEchoLevel(slot, n),
+                ),
+            ],
           for (final pick in member.sets)
             if (byId[pick.setId] case final option?)
               _SetEffects(option: option, pick: pick, lang: lang),
@@ -824,6 +856,42 @@ class _DetailCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A row of small chips to pick a number (sequence, rank, skill level) that
+/// starts at [first].
+class _Levels extends StatelessWidget {
+  const _Levels({
+    required this.labels,
+    required this.selected,
+    required this.first,
+    required this.onSelected,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final int first;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final (i, label) in labels.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            AppChoiceChip(
+              label: label,
+              selected: first + i == selected,
+              onSelected: () => onSelected(first + i),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 class _Note extends StatelessWidget {
@@ -1000,7 +1068,20 @@ class _SetsSheet extends ConsumerWidget {
                 header: _Stepper(
                   value: pick.pieces,
                   canLess: pick.pieces > 1,
-                  canMore: member.freePieces > 0,
+                  canMore:
+                      member.freePieces > 0 &&
+                      pick.pieces <
+                          _topTier(
+                            ref
+                                .watch(
+                                  teamEchoSetProvider(
+                                    option.echoId,
+                                    lang,
+                                    option.sonata.name,
+                                  ),
+                                )
+                                .value,
+                          ),
                   onLess: () =>
                       notifier.setSetPieces(index, pick.setId, pick.pieces - 1),
                   onMore: () =>
@@ -1026,12 +1107,28 @@ class _SetsSheet extends ConsumerWidget {
                           ),
                         );
                         if (picked != null) {
-                          // A new set starts at its first tier, the most
-                          // common one, within what is left.
+                          // A new set starts at its first tier (a set with a
+                          // single piece effect starts at 1), within what
+                          // is left.
+                          final option = byId[picked];
+                          final set = option == null
+                              ? null
+                              : await ref.read(
+                                  teamEchoSetProvider(
+                                    option.echoId,
+                                    lang,
+                                    option.sonata.name,
+                                  ).future,
+                                );
+                          final first = set == null || set.effects.isEmpty
+                              ? 2
+                              : set.effects.first.$1;
                           await notifier.setSetPieces(
                             index,
                             picked,
-                            member.freePieces < 2 ? member.freePieces : 2,
+                            first < member.freePieces
+                                ? first
+                                : member.freePieces,
                           );
                         }
                       },
@@ -1043,6 +1140,12 @@ class _SetsSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The most pieces a set's effects ask for; a loaded-less set allows five.
+int _topTier(EchoSet? set) {
+  if (set == null || set.effects.isEmpty) return teamEchoPieces;
+  return set.effects.map((e) => e.$1).reduce((a, b) => a > b ? a : b);
 }
 
 class _Stepper extends StatelessWidget {

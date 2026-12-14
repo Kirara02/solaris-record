@@ -163,4 +163,28 @@ void main() {
       expect(bad.active, 0);
     });
   });
+
+  group('rank, sequence and level', () {
+    test('a weapon text is cut to the chosen rank', () {
+      const text = 'Grants 12%/15%/18%/21%/24% DMG for 5/5/5/5/5s.';
+      expect(weaponTextAtRank(text, 1), 'Grants 12% DMG for 5s.');
+      expect(weaponTextAtRank(text, 5), 'Grants 24% DMG for 5s.');
+      expect(weaponTextAtRank('No values here.', 3), 'No values here.');
+      expect(hasWeaponRanks(text), isTrue);
+      expect(hasWeaponRanks('No values here.'), isFalse);
+    });
+
+    test('they are kept, clamped and saved', () {
+      final m = const TeamMember(1)
+          .withSequence(9)
+          .withWeaponRank(3)
+          .withEchoLevel(2);
+      expect(m.sequence, teamMaxSequence);
+      final back = TeamMember.fromJson(m.toJson())!;
+      expect(back.sequence, teamMaxSequence);
+      expect(back.weaponRank, 3);
+      expect(back.echoLevel, 2);
+      expect(TeamMember.fromJson(const TeamMember(1).toJson())!.echoLevel, 5);
+    });
+  });
 }

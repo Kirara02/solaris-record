@@ -3,6 +3,15 @@ import 'dart:convert';
 /// How many echoes a build holds, so how many set pieces it can count.
 const teamEchoPieces = 5;
 
+/// The highest resonance chain node of a resonator (S6).
+const teamMaxSequence = 6;
+
+/// The highest rank of a weapon (R5).
+const teamMaxWeaponRank = 5;
+
+/// The highest level of an echo skill.
+const teamMaxEchoLevel = 5;
+
 /// How many resonators a team holds.
 const teamSize = 3;
 
@@ -26,6 +35,9 @@ class TeamMember {
     this.sets = const [],
     this.mainEchoId,
     this.weaponId,
+    this.sequence = 0,
+    this.weaponRank = 1,
+    this.echoLevel = teamMaxEchoLevel,
   ]);
 
   final int resonatorId;
@@ -37,18 +49,52 @@ class TeamMember {
   /// The equipped weapon, whose passive may buff the team, or null.
   final int? weaponId;
 
+  /// Resonance chain nodes unlocked, 0 to [teamMaxSequence].
+  final int sequence;
+
+  /// Weapon rank, 1 to [teamMaxWeaponRank].
+  final int weaponRank;
+
+  /// Level of the main echo's skill, 1 to [teamMaxEchoLevel].
+  final int echoLevel;
+
   int get usedPieces => sets.fold(0, (n, s) => n + s.pieces);
 
   int get freePieces => teamEchoPieces - usedPieces;
 
-  TeamMember withSets(List<TeamSetPick> next) =>
-      TeamMember(resonatorId, next, mainEchoId, weaponId);
+  TeamMember _copy({
+    List<TeamSetPick>? sets,
+    Object? mainEchoId = _keep,
+    Object? weaponId = _keep,
+    int? sequence,
+    int? weaponRank,
+    int? echoLevel,
+  }) => TeamMember(
+    resonatorId,
+    sets ?? this.sets,
+    identical(mainEchoId, _keep) ? this.mainEchoId : mainEchoId as int?,
+    identical(weaponId, _keep) ? this.weaponId : weaponId as int?,
+    sequence ?? this.sequence,
+    weaponRank ?? this.weaponRank,
+    echoLevel ?? this.echoLevel,
+  );
 
-  TeamMember withMainEcho(int? echoId) =>
-      TeamMember(resonatorId, sets, echoId, weaponId);
+  static const _keep = Object();
 
-  TeamMember withWeapon(int? id) =>
-      TeamMember(resonatorId, sets, mainEchoId, id);
+  TeamMember withSets(List<TeamSetPick> next) => _copy(sets: next);
+
+  TeamMember withMainEcho(int? echoId) => _copy(mainEchoId: echoId);
+
+  TeamMember withWeapon(int? id) => _copy(weaponId: id);
+
+  TeamMember withSequence(int n) =>
+      _copy(sequence: n.clamp(0, teamMaxSequence).toInt());
+
+  TeamMember withWeaponRank(int n) =>
+      _copy(weaponRank: n.clamp(1, teamMaxWeaponRank).toInt());
+
+  TeamMember withEchoLevel(int n) =>
+      _copy(echoLevel: n.clamp(1, teamMaxEchoLevel).toInt());
 
   /// Adds [name] with [pieces], or changes its pieces when it is there. The
   /// pieces are cut to what is left of the five.
@@ -76,6 +122,9 @@ class TeamMember {
     'sets': [for (final s in sets) s.toJson()],
     'echo': ?mainEchoId,
     'weapon': ?weaponId,
+    if (sequence != 0) 'seq': sequence,
+    if (weaponRank != 1) 'rank': weaponRank,
+    if (echoLevel != teamMaxEchoLevel) 'level': echoLevel,
   };
 
   static TeamMember? fromJson(Object? json) {
@@ -98,11 +147,16 @@ class TeamMember {
     }
     final echo = json['echo'];
     final weapon = json['weapon'];
+    int pick(Object? v, int min, int max, int fallback) =>
+        v is num ? v.toInt().clamp(min, max) : fallback;
     return TeamMember(
       id.toInt(),
       picks,
       echo is num ? echo.toInt() : null,
       weapon is num ? weapon.toInt() : null,
+      pick(json['seq'], 0, teamMaxSequence, 0),
+      pick(json['rank'], 1, teamMaxWeaponRank, 1),
+      pick(json['level'], 1, teamMaxEchoLevel, teamMaxEchoLevel),
     );
   }
 }
@@ -127,6 +181,14 @@ class TeamPlan {
   }
 
   TeamPlan withMember(int slot, TeamMember? member) => _with(slot, member);
+
+  /// The plan with the members of slots [a] and [b] traded: the slots are
+  /// the order of the rotation.
+  TeamPlan swap(int a, int b) => TeamPlan(
+    [...slots]
+      ..[a] = slots[b]
+      ..[b] = slots[a],
+  );
 
   TeamPlan _with(int slot, TeamMember? member) =>
       TeamPlan([...slots]..[slot] = member);
@@ -278,3 +340,18 @@ class TeamBook {
     }
   }
 }
+
+/// [text] with each run of five values a weapon passive lists
+/// (`4%/5%/6%/7%/8%`) cut down to the one of [rank]. A text without such a
+/// run is returned as it is.
+String weaponTextAtRank(String text, int rank) {
+  final run = RegExp(r'\d+(?:\.\d+)?%?(?:/\d+(?:\.\d+)?%?){4}');
+  return text.replaceAllMapped(run, (m) {
+    final values = m[0]!.split('/');
+    return values[(rank - 1).clamp(0, values.length - 1).toInt()];
+  });
+}
+
+/// Whether [text] lists values per weapon rank, so a rank can be chosen.
+bool hasWeaponRanks(String? text) =>
+    text != null && weaponTextAtRank(text, 1) != text;
