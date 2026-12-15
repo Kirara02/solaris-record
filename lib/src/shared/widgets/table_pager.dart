@@ -3,8 +3,11 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../i18n/gen/strings.g.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_tokens.dart';
 import '../theme/mornye_icons.dart';
+import '../theme/mornye_theme.dart';
+import 'glass_menu.dart';
 import 'outlined_icon_button.dart';
 
 /// Row counts offered by the "rows per page" menu.
@@ -138,16 +141,44 @@ class _PageSizeMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return PopupMenuButton<int>(
+    return PopupMenuButton<String>(
       tooltip: context.t.stats.rowsPerPage,
+      popUpAnimationStyle: AppMotion.surfaceEntrance(context),
       // The default 8px padding would add 16px of dead space to the footer.
       padding: EdgeInsets.zero,
-      initialValue: value,
-      onSelected: onChanged,
-      itemBuilder: (context) => [
-        for (final option in pageSizeOptions)
-          PopupMenuItem(value: option, child: Text('$option')),
-      ],
+      initialValue: '$value',
+      onSelected: (v) => onChanged(int.parse(v)),
+      itemBuilder: (context) {
+        // Mornye draws the whole menu as one glass panel; its popup surface
+        // is transparent, so plain items would float over the page.
+        if (context.isMornye) {
+          return [
+            GlassMenu(
+              children: [
+                for (final option in pageSizeOptions)
+                  GlassMenuItem(
+                    value: '$option',
+                    child: Row(
+                      children: [
+                        Expanded(child: Text('$option')),
+                        if (option == value)
+                          AdaptiveIcon(
+                            Icons.check,
+                            size: 18,
+                            color: scheme.primary,
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ];
+        }
+        return [
+          for (final option in pageSizeOptions)
+            PopupMenuItem(value: '$option', child: Text('$option')),
+        ];
+      },
       child: Container(
         height: 40,
         padding: const EdgeInsets.only(left: 14, right: 8),

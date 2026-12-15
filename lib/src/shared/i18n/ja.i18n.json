@@ -451,7 +451,13 @@
     "birthday": "誕生日",
     "region": "地域",
     "affiliation": "所属",
-    "voiceActor": "声優"
+    "voiceActor": "声優",
+    "ascension": "突破素材",
+    "ascensionTotal": "合計",
+    "characterMaterials": "キャラクター素材",
+    "skillMaterials": "主要スキル",
+    "maxMaterials": "キャラクターとスキル最大",
+    "rank": "精錬"
   },
   "update": {
     "title": "アップデートがあります",
@@ -514,6 +520,8 @@
     "toggleGroup": "探索の表示を切り替え",
     "matrix": "Endstate Matrix",
     "matrixDesc": "サイクルごとのバフ・ボス・目標スコア",
+    "team": "チームビルダー",
+    "teamDesc": "共鳴者を3人選んで、アウトロのバフと音骸セット効果を確認",
     "story": "ストーリーアーカイブ",
     "storyDesc": "メインストーリー、仲間、イベントのストーリー",
     "bestiary": "モンスター図鑑",
@@ -527,7 +535,11 @@
     "echoCount(plural)": {
       "other": "{n}個"
     },
+    "weaponCount(plural)": {
+      "other": "{n}個"
+    },
     "echo": "音骸",
+    "cost": "コスト{n}",
     "search": "名前で検索",
     "noResults": "検索に一致するものはありません。",
     "error": "一覧を読み込めませんでした。接続を確認してもう一度お試しください。",
@@ -553,7 +565,10 @@
     "element": "属性",
     "weapon": "武器",
     "rarity": "レアリティ",
-    "class": "クラス"
+    "class": "クラス",
+    "sort": "並び替え",
+    "newestFirst": "新しい順",
+    "oldestFirst": "古い順"
   },
   "redeem": {
     "title": "引き換えコード",
@@ -610,6 +625,49 @@
     "empty": "ストーリーがありません",
     "noResults": "一致するストーリーがありません",
     "notFound": "このストーリーにはテキストがありません"
+  },
+  "team": {
+    "title": "チームビルダー",
+    "slot": "枠 {n}",
+    "addResonator": "共鳴者を追加",
+    "changeResonator": "共鳴者を変更",
+    "remove": "外す",
+    "clear": "チームを空にする",
+    "clearConfirm": "3人の共鳴者とセットをすべて外しますか？",
+    "cancel": "キャンセル",
+    "outro": "アウトロ",
+    "intro": "イントロ",
+    "noSkills": "この共鳴者のアウトロ・イントロの説明はありません。",
+    "sets": "音骸セット",
+    "piecesLeft": "残り {n}/5 個",
+    "addSet": "セットを追加",
+    "piece": "{n}セット",
+    "fewer": "個数を減らす",
+    "more": "個数を増やす",
+    "pickResonator": "共鳴者を選択",
+    "pickSet": "音骸セットを選択",
+    "search": "検索",
+    "noResults": "見つかりません",
+    "taken": "すでにチームにいます",
+    "error": "データを読み込めませんでした。接続を確認して再試行してください。",
+    "note": "バフはゲームの説明どおりに表示します。合算はされず、条件に左右される場合があります。",
+    "mainEcho": "メイン音骸",
+    "pickEcho": "音骸を選択",
+    "weapon": "武器",
+    "pickWeapon": "武器を選択",
+    "filter": "フィルター",
+    "menu": "チームのオプション",
+    "add": "新しいチーム",
+    "defaultName": "チーム {n}",
+    "rename": "名前を変更",
+    "name": "名前",
+    "save": "保存",
+    "duplicate": "複製",
+    "moveEarlier": "前へ移動",
+    "moveLater": "後ろへ移動",
+    "deleteTeam": "チームを削除",
+    "deleteConfirm": "「{name}」を削除しますか？",
+    "copyOf": "{name}（コピー）"
   },
   "bestiary": {
     "title": "モンスター図鑑",

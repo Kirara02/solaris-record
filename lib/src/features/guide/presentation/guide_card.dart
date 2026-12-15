@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/app_image_cache.dart';
 import '../../../data/providers.dart';
+import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/routing/app_routes.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -18,9 +19,12 @@ import 'echo_labels.dart';
 /// fade, element and weapon badges in the top right, and a rarity-coloured
 /// edge along the bottom.
 class GuideCard extends ConsumerWidget {
-  const GuideCard({super.key, required this.entry});
+  const GuideCard({super.key, required this.entry, this.onTap});
 
   final GuideEntry entry;
+
+  /// Replaces opening the guide detail, for a card used as a picker.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,7 +59,7 @@ class GuideCard extends ConsumerWidget {
       return CachedNetworkImage(
         cacheManager: AppImageCache.instance,
         imageUrl: url,
-        fit: portrait != null ? BoxFit.cover : BoxFit.contain,
+        fit: portrait != null || !isResonator ? BoxFit.cover : BoxFit.contain,
         alignment: Alignment.topCenter,
         memCacheWidth: 400,
         fadeInDuration: const Duration(milliseconds: 150),
@@ -66,45 +70,90 @@ class GuideCard extends ConsumerWidget {
       );
     }
 
+    // Weapon and echo icons are square: the art takes the full width at the
+    // top and the name sits in a strip below, so nothing is cropped or left
+    // empty. Resonators keep the tall portrait with the name over the art.
+    final squareArt = !isResonator && url != null;
+
     return Material(
       color: scheme.surfaceContainerHigh,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () =>
-            context.go(AppRoutes.guideDetail(entry.kind.name, entry.id)),
+        onTap:
+            onTap ??
+            () => context.go(AppRoutes.guideDetail(entry.kind.name, entry.id)),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    color.withValues(alpha: 0.10),
-                    color.withValues(alpha: 0.35),
-                  ],
-                ),
-              ),
-              child: Padding(
-                padding: portrait != null || url == null
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.fromLTRB(10, 10, 10, 44),
-                child: art(),
-              ),
-            ),
-            const Positioned.fill(
-              child: DecoratedBox(
+            if (squareArt)
+              Column(
+                children: [
+                  AspectRatio(
+                    aspectRatio: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            color.withValues(alpha: 0.10),
+                            color.withValues(alpha: 0.35),
+                          ],
+                        ),
+                      ),
+                      child: art(),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      color: Colors.black.withValues(alpha: 0.72),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                      child: MarqueeText(
+                        entry.name,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
+              DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.center,
+                    begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x00000000), Color(0xCC000000)],
+                    colors: [
+                      color.withValues(alpha: 0.10),
+                      color.withValues(alpha: 0.35),
+                    ],
+                  ),
+                ),
+                child: Padding(padding: EdgeInsets.zero, child: art()),
+              ),
+            if (!squareArt)
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.center,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0xCC000000)],
+                    ),
                   ),
                 ),
               ),
-            ),
+            if (entry.kind == GuideKind.echo)
+              Positioned(
+                top: 6,
+                left: 6,
+                child: _CostBadge(echoCost(entry.rarity)),
+              ),
             Positioned(
               top: 6,
               right: 6,
@@ -120,18 +169,19 @@ class GuideCard extends ConsumerWidget {
                 ],
               ),
             ),
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 10,
-              child: MarqueeText(
-                entry.name,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
+            if (!squareArt)
+              Positioned(
+                left: 8,
+                right: 8,
+                bottom: 10,
+                child: MarqueeText(
+                  entry.name,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
             Positioned(
               left: 0,
               right: 0,
@@ -155,6 +205,29 @@ class GuideCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The cost of an echo in a small dark pill, over the art like the badges.
+class _CostBadge extends StatelessWidget {
+  const _CostBadge(this.cost);
+
+  final int cost;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 22,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Colors.black54,
+      borderRadius: BorderRadius.circular(11),
+    ),
+    child: Text(
+      context.t.guide.cost(n: cost),
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+    ),
+  );
 }
 
 /// Small dark disc holding a game icon; game art is drawn light, so the dark

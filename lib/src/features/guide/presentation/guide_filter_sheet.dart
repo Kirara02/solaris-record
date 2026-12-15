@@ -17,6 +17,10 @@ class GuideFilter {
   final sonatas = <GuideFacet>{};
   final rarities = <int>{};
 
+  /// Echoes only: the sonata effects of the newest first (the default) or the
+  /// oldest first. A sort, not a filter, so it is not counted or cleared.
+  bool newestFirst = true;
+
   int get count =>
       elements.length + weapons.length + sonatas.length + rarities.length;
 
@@ -147,6 +151,25 @@ class _FilterBodyState extends State<_FilterBody> {
             ],
           ),
           const SizedBox(height: 8),
+          if (kind == GuideKind.echo)
+            section(t.guide.sort, [
+              AppChoiceChip(
+                label: t.guide.newestFirst,
+                selected: filter.newestFirst,
+                onSelected: () {
+                  setState(() => filter.newestFirst = true);
+                  widget.onChanged();
+                },
+              ),
+              AppChoiceChip(
+                label: t.guide.oldestFirst,
+                selected: !filter.newestFirst,
+                onSelected: () {
+                  setState(() => filter.newestFirst = false);
+                  widget.onChanged();
+                },
+              ),
+            ]),
           if (kind != GuideKind.weapon && elements.isNotEmpty)
             section(t.guide.element, [
               for (final f in elements) facetChip(filter.elements, f),
@@ -162,7 +185,9 @@ class _FilterBodyState extends State<_FilterBody> {
           section(kind == GuideKind.echo ? t.guide.kClass : t.guide.rarity, [
             for (final r in rarities)
               AppChoiceChip(
-                label: kind == GuideKind.echo ? echoClassLabel(t, r) : '$r',
+                label: kind == GuideKind.echo
+                    ? '${echoClassLabel(t, r)} · ${t.guide.cost(n: echoCost(r))}'
+                    : '$r',
                 trailing: kind == GuideKind.echo
                     ? null
                     : AdaptiveIcon(

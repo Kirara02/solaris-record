@@ -5,6 +5,7 @@ import '../../../shared/i18n/number_format.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../domain/pity_calculator.dart';
 import '../domain/pool_type.dart';
+import 'pool_icon.dart';
 import 'stat_cards.dart';
 
 /// Pity distribution of the 5★ pulls plus Astrite spent and the worst case to
@@ -30,6 +31,7 @@ class PityAnalysis extends StatelessWidget {
               label: t.stats.astriteSpent,
               value: formatNumber(stats.total * astritePerPull),
               accent: scheme.primary,
+              valueIcon: const AstriteIcon(size: 26),
               dense: true,
             ),
             StatCard(
@@ -38,6 +40,7 @@ class PityAnalysis extends StatelessWidget {
                   : t.stats.maxPullsNext,
               value: formatNumber(maxPulls),
               accent: rarityColor(scheme, 5),
+              detailIcon: const AstriteIcon(size: 18),
               detail: t.stats.astriteValue(
                 n: formatNumber(maxPulls * astritePerPull),
               ),

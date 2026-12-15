@@ -111,7 +111,11 @@ List<GuideEntry> parseWeaponList(Object? json) => [
         rarity: _int(e['QualityId']),
         weapon: _str(e['TypeName']) == null
             ? null
-            : GuideFacet(_str(e['TypeName'])!, encoreAssetUrl(e['TypeIcon'])),
+            : GuideFacet(
+                _str(e['TypeName'])!,
+                encoreAssetUrl(e['TypeIcon']),
+                _int(e['Type']) > 0 ? _int(e['Type']) : null,
+              ),
         iconUrl: encoreAssetUrl(e['Icon']),
       ),
 ];
@@ -152,18 +156,19 @@ List<GuideEntry> parseGuideList(GuideKind kind, Object? json) => switch (kind) {
   GuideKind.echo => parseEchoList(json),
 };
 
-/// The echoes of one sonata effect.
-class EchoGroup {
-  const EchoGroup(this.sonata, this.entries);
+/// The entries of one facet of a guide list: the echoes of a sonata effect
+/// or the weapons of a type.
+class GuideGroup {
+  const GuideGroup(this.facet, this.entries);
 
-  final GuideFacet sonata;
+  final GuideFacet facet;
   final List<GuideEntry> entries;
 }
 
 /// Groups [echoes] by sonata effect, in the game's order. An echo with
 /// several sonata effects is listed under each of them. [only], when not
 /// empty, keeps just those sonata effects.
-List<EchoGroup> groupEchoesBySonata(
+List<GuideGroup> groupEchoesBySonata(
   Iterable<GuideEntry> echoes, {
   Set<GuideFacet> only = const {},
 }) {
@@ -175,14 +180,32 @@ List<EchoGroup> groupEchoesBySonata(
     }
   }
   final groups = [
-    for (final entry in bySonata.entries) EchoGroup(entry.key, entry.value),
+    for (final entry in bySonata.entries) GuideGroup(entry.key, entry.value),
   ];
-  int order(EchoGroup g) => g.sonata.id ?? 1 << 30;
+  _sortGroups(groups);
+  return groups;
+}
+
+/// Groups [weapons] by weapon type, in the game's order.
+List<GuideGroup> groupWeaponsByType(Iterable<GuideEntry> weapons) {
+  final byType = <GuideFacet, List<GuideEntry>>{};
+  for (final w in weapons) {
+    final type = w.weapon;
+    if (type != null) byType.putIfAbsent(type, () => []).add(w);
+  }
+  final groups = [
+    for (final entry in byType.entries) GuideGroup(entry.key, entry.value),
+  ];
+  _sortGroups(groups);
+  return groups;
+}
+
+void _sortGroups(List<GuideGroup> groups) {
+  int order(GuideGroup g) => g.facet.id ?? 1 << 30;
   groups.sort((a, b) {
     final byId = order(a).compareTo(order(b));
-    return byId != 0 ? byId : a.sonata.name.compareTo(b.sonata.name);
+    return byId != 0 ? byId : a.facet.name.compareTo(b.facet.name);
   });
-  return groups;
 }
 
 /// One sonata effect with its piece-count tiers.
@@ -243,6 +266,7 @@ class EchoInfo {
     required this.name,
     this.elementName,
     this.className,
+    this.echoClass,
     this.family,
     this.place,
     this.mainStats,
@@ -263,6 +287,9 @@ class EchoInfo {
 
   /// "Common Class", "Overlord Class", ...
   final String? className;
+
+  /// The class as the list gives it: 0 common to 3 calamity. Sets the cost.
+  final int? echoClass;
 
   /// "Mutant Fauna", ...
   final String? family;
@@ -406,6 +433,7 @@ EchoInfo? parseEcho(Map<String, dynamic> json) {
     name: name,
     elementName: _name(json['Element']),
     className: _str(handbook['Intensity']),
+    echoClass: json['Rarity'] is num ? (json['Rarity'] as num).toInt() : null,
     family: _str(handbook['TypeDescrtption']),
     place: _str(handbook['Place']),
     mainStats: clean(handbook['Descrtption1']),

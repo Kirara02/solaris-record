@@ -14,6 +14,17 @@ import 'package:solaris_record_app/src/data/preferences.dart';
 import 'package:solaris_record_app/src/data/providers.dart';
 import 'package:solaris_record_app/src/shared/i18n/gen/strings.g.dart';
 
+/// Answers the `path_provider` calls the image cache makes, so screens with
+/// network icons can be pumped. The icons themselves never load (tests get
+/// HTTP 400), which the widgets already handle.
+void mockPathProvider() {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (call) async => Directory.systemTemp.path,
+      );
+}
+
 /// Pumps the whole app with an in-memory database and mock preferences.
 Future<GoRouter> pumpApp(
   WidgetTester tester, {
@@ -21,6 +32,7 @@ Future<GoRouter> pumpApp(
   void Function(AppDatabase db)? onDatabase,
   List<Override> extraOverrides = const [],
 }) async {
+  mockPathProvider();
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final db = AppDatabase(NativeDatabase.memory());

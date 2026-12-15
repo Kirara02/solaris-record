@@ -128,19 +128,37 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               ),
             ],
           ),
-          if (_searching)
-            SliverAdaptivePadding(
-              clearBottomInset: false,
-              sliver: SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 4, bottom: 8),
-                  child: _SearchField(
-                    hint: t.guide.search,
-                    onChanged: (v) => _query.value = v,
-                  ),
+          // The field slides open and fades in, and folds away again.
+          SliverAdaptivePadding(
+            clearBottomInset: false,
+            sliver: SliverToBoxAdapter(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => SizeTransition(
+                  sizeFactor: animation,
+                  alignment: Alignment.topCenter,
+                  child: FadeTransition(opacity: animation, child: child),
                 ),
+                layoutBuilder: (current, previous) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [...previous, ?current],
+                ),
+                child: _searching
+                    ? Padding(
+                        key: const ValueKey('search'),
+                        padding: const EdgeInsets.only(top: 4, bottom: 8),
+                        child: _SearchField(
+                          hint: t.guide.search,
+                          onChanged: (v) => _query.value = v,
+                        ),
+                      )
+                    : const SizedBox.shrink(key: ValueKey('closed')),
               ),
             ),
+          ),
           SliverAdaptivePadding(
             clearBottomInset: false,
             bottom: 12,
@@ -208,10 +226,13 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
                   }
                   // Echoes are listed per sonata effect, like encore.moe.
                   if (kind == GuideKind.echo) {
-                    final groups = groupEchoesBySonata(
+                    final ordered = groupEchoesBySonata(
                       shown,
                       only: _filter.sonatas,
                     );
+                    final groups = _filter.newestFirst
+                        ? ordered.reversed.toList()
+                        : ordered;
                     if (groups.isEmpty) {
                       return [
                         SliverFillBody(
@@ -221,7 +242,23 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
                     }
                     return [
                       for (final (i, g) in groups.indexed)
-                        _SonataSection(group: g, last: i == groups.length - 1),
+                        _GroupSection(
+                          group: g,
+                          count: t.guide.echoCount(n: g.entries.length),
+                          last: i == groups.length - 1,
+                        ),
+                    ];
+                  }
+                  // Weapons are listed per type, in the game's order.
+                  if (kind == GuideKind.weapon) {
+                    final groups = groupWeaponsByType(shown);
+                    return [
+                      for (final (i, g) in groups.indexed)
+                        _GroupSection(
+                          group: g,
+                          count: t.guide.weaponCount(n: g.entries.length),
+                          last: i == groups.length - 1,
+                        ),
                     ];
                   }
                   return [SliverAdaptivePadding(sliver: _guideGrid(shown))];
@@ -236,9 +273,12 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
 }
 
 SliverGrid _guideGrid(List<GuideEntry> entries) => SliverGrid.builder(
-  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
     maxCrossAxisExtent: 170,
-    childAspectRatio: 0.72,
+    // Weapons and echoes are square art over a name strip, so shorter.
+    childAspectRatio: entries.firstOrNull?.kind == GuideKind.resonator
+        ? 0.72
+        : 0.82,
     mainAxisSpacing: 10,
     crossAxisSpacing: 10,
   ),
@@ -246,19 +286,25 @@ SliverGrid _guideGrid(List<GuideEntry> entries) => SliverGrid.builder(
   itemBuilder: (context, i) => GuideCard(entry: entries[i]),
 );
 
-/// One sonata effect: its icon, name and echo count over the echoes that
-/// belong to it, on a grouped surface.
-class _SonataSection extends StatelessWidget {
-  const _SonataSection({required this.group, required this.last});
+/// One facet of the list (a sonata effect, a weapon type): its icon, name and
+/// count over the entries that belong to it, on a grouped surface.
+class _GroupSection extends StatelessWidget {
+  const _GroupSection({
+    required this.group,
+    required this.count,
+    required this.last,
+  });
 
-  final EchoGroup group;
+  final GuideGroup group;
+
+  /// "12 echoes", "30 weapons".
+  final String count;
 
   /// The last section clears the shell's bottom inset.
   final bool last;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t;
     final theme = Theme.of(context);
     return SliverAdaptivePadding(
       bottom: 12,
@@ -274,19 +320,18 @@ class _SonataSection extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     children: [
-                      GameIcon(group.sonata.iconUrl, size: 36),
+                      GameIcon(group.facet.iconUrl, size: 36),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text.rich(
                           TextSpan(
-                            text: group.sonata.name,
+                            text: group.facet.name,
                             style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
                             children: [
                               TextSpan(
-                                text:
-                                    '  (${t.guide.echoCount(n: group.entries.length)})',
+                                text: '  ($count)',
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                   fontWeight: FontWeight.w600,

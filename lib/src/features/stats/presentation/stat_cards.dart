@@ -43,6 +43,8 @@ class StatCard extends StatelessWidget {
     required this.accent,
     this.detail,
     this.extra,
+    this.valueIcon,
+    this.detailIcon,
     this.dense = false,
   });
 
@@ -53,6 +55,10 @@ class StatCard extends StatelessWidget {
 
   /// Optional widget under the detail line (e.g. a status chip).
   final Widget? extra;
+
+  /// Small icon before the value, and before the detail line.
+  final Widget? valueIcon;
+  final Widget? detailIcon;
 
   /// Tighter padding and a smaller number, for three cards sharing a phone row.
   final bool dense;
@@ -96,21 +102,44 @@ class StatCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              value,
-              style:
-                  (dense
-                          ? theme.textTheme.headlineSmall
-                          : theme.textTheme.headlineMedium)
-                      ?.copyWith(fontWeight: FontWeight.w800, height: 1.1),
+            Row(
+              children: [
+                if (valueIcon != null) ...[
+                  valueIcon!,
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    value,
+                    style:
+                        (dense
+                                ? theme.textTheme.headlineSmall
+                                : theme.textTheme.headlineMedium)
+                            ?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              height: 1.1,
+                            ),
+                  ),
+                ),
+              ],
             ),
             if (detail != null) ...[
               const SizedBox(height: 4),
-              Text(
-                detail!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+              Row(
+                children: [
+                  if (detailIcon != null) ...[
+                    detailIcon!,
+                    const SizedBox(width: 4),
+                  ],
+                  Flexible(
+                    child: Text(
+                      detail!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
             if (extra != null) ...[const SizedBox(height: 8), extra!],

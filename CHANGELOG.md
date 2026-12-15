@@ -4,6 +4,25 @@ Release notes, newest first. Each release needs a section headed `## <version>`
 (for example `## 1.0.1`) before its tag is pushed: the release workflow shows
 that section on the GitHub release and fails if it is missing.
 
+## 1.11.0
+
+A team builder joins the Explore tab, and the guide shows what to farm.
+
+### What's new
+- **Team builder.** Explore has a new Team tool: pick up to four resonators with their weapon, main echo and echo sets, and choose each one's sequence, weapon rank and echo skill level. The skill, weapon and echo texts follow what you pick, and you can keep several teams.
+- **Ascension materials.** The guide detail of a resonator or weapon lists what it takes to ascend, as cards with the item name and count. For resonators there are also the materials of the main skills and the total for everything.
+- **Weapon rank slider.** A weapon's passive in the guide shows the values of the rank you choose with a slider, instead of `12%/15%/18%/21%/24%`.
+- **Bold numbers.** Percentages and seconds in skill, weapon and echo descriptions are bold, over greyer text, in the guide and the team builder.
+- **Weapons by type, echo cost.** Weapons are grouped by type, echoes can be sorted newest or oldest first, and each echo shows its cost. The search bar slides in and out.
+- **Icons.** The convene tabs show the tide each pull type is paid with, and the Astrite cards show the Astrite icon.
+- **Full weapon and echo art.** Their cards show the whole picture with the name below it.
+
+### Fixes
+- **Bestiary icons.** The enemy icons never loaded; they do now.
+
+### Notes
+- The new translations were machine-made and have not been reviewed by native speakers.
+
 ## 1.10.0
 
 A story archive and a bestiary join the Explore tab, and both styles follow the Mornye app more closely.

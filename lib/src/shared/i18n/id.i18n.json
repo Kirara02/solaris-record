@@ -451,7 +451,13 @@
     "birthday": "Ulang tahun",
     "region": "Wilayah",
     "affiliation": "Afiliasi",
-    "voiceActor": "Pengisi suara"
+    "voiceActor": "Pengisi suara",
+    "ascension": "Material ascension",
+    "ascensionTotal": "Total",
+    "characterMaterials": "Material karakter",
+    "skillMaterials": "Skill penting",
+    "maxMaterials": "Karakter dan skill maksimal",
+    "rank": "Rank"
   },
   "update": {
     "title": "Pembaruan tersedia",
@@ -514,6 +520,8 @@
     "toggleGroup": "Tampilkan atau sembunyikan Jelajahi",
     "matrix": "Endstate Matrix",
     "matrixDesc": "Buff, boss, dan target skor per siklus",
+    "team": "Penyusun tim",
+    "teamDesc": "Pilih tiga resonator dan lihat buff outro serta efek set echo mereka",
     "story": "Arsip cerita",
     "storyDesc": "Cerita utama, rekan, dan event",
     "bestiary": "Bestiari",
@@ -527,7 +535,11 @@
     "echoCount(plural)": {
       "other": "{n} echo"
     },
+    "weaponCount(plural)": {
+      "other": "{n} senjata"
+    },
     "echo": "Echo",
+    "cost": "Biaya {n}",
     "search": "Cari berdasarkan nama",
     "noResults": "Tidak ada yang cocok dengan pencarian.",
     "error": "Daftar tidak bisa dimuat. Periksa koneksi lalu coba lagi.",
@@ -553,7 +565,10 @@
     "element": "Elemen",
     "weapon": "Senjata",
     "rarity": "Kelangkaan",
-    "class": "Kelas"
+    "class": "Kelas",
+    "sort": "Urutkan",
+    "newestFirst": "Terbaru dulu",
+    "oldestFirst": "Terlama dulu"
   },
   "redeem": {
     "title": "Kode Tukar",
@@ -610,6 +625,49 @@
     "empty": "Belum ada cerita",
     "noResults": "Tidak ada cerita yang cocok",
     "notFound": "Cerita ini tidak punya teks"
+  },
+  "team": {
+    "title": "Penyusun tim",
+    "slot": "Slot {n}",
+    "addResonator": "Tambah resonator",
+    "changeResonator": "Ganti resonator",
+    "remove": "Hapus",
+    "clear": "Kosongkan tim",
+    "clearConfirm": "Hapus ketiga resonator beserta set-nya?",
+    "cancel": "Batal",
+    "outro": "Outro",
+    "intro": "Intro",
+    "noSkills": "Resonator ini tidak punya teks outro atau intro.",
+    "sets": "Set echo",
+    "piecesLeft": "{n} dari 5 keping tersisa",
+    "addSet": "Tambah set",
+    "piece": "{n} keping",
+    "fewer": "Kurangi keping",
+    "more": "Tambah keping",
+    "pickResonator": "Pilih resonator",
+    "pickSet": "Pilih set sonata",
+    "search": "Cari",
+    "noResults": "Tidak ditemukan",
+    "taken": "Sudah ada di tim",
+    "error": "Data tidak bisa dimuat. Periksa koneksi lalu coba lagi.",
+    "note": "Buff ditampilkan sesuai deskripsi game. Nilainya tidak dijumlahkan dan bisa bergantung pada kondisi.",
+    "mainEcho": "Echo utama",
+    "pickEcho": "Pilih echo",
+    "weapon": "Senjata",
+    "pickWeapon": "Pilih senjata",
+    "filter": "Filter",
+    "menu": "Opsi tim",
+    "add": "Tim baru",
+    "defaultName": "Tim {n}",
+    "rename": "Ganti nama",
+    "name": "Nama",
+    "save": "Simpan",
+    "duplicate": "Duplikat",
+    "moveEarlier": "Geser ke depan",
+    "moveLater": "Geser ke belakang",
+    "deleteTeam": "Hapus tim",
+    "deleteConfirm": "Hapus \"{name}\"?",
+    "copyOf": "{name} (salinan)"
   },
   "bestiary": {
     "title": "Bestiari",

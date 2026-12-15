@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
+import '../../../shared/widgets/emphasized_text.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_card.dart';
 import '../../../shared/widgets/settings_group.dart';
@@ -21,6 +22,7 @@ import '../../settings/settings_providers.dart';
 import '../domain/guide_entry.dart';
 import '../guide_providers.dart';
 import 'echo_damage_info.dart';
+import 'echo_labels.dart';
 import 'echo_skill_level.dart';
 
 /// Full-screen details of one guide entry. Resonators and weapons reuse the
@@ -215,6 +217,8 @@ class _EchoBodyState extends State<_EchoBody> {
               GameIcon(info.elementIconUrl, size: 28),
             StatusBadge(label: t.guide.echo),
             if (info.className != null) StatusBadge(label: info.className!),
+            if (info.echoClass != null)
+              StatusBadge(label: t.guide.cost(n: echoCost(info.echoClass!))),
             if (info.elementName != null)
               StatusBadge(
                 label: '${t.info.element}: ${info.elementName}',
@@ -266,9 +270,11 @@ class _EchoBodyState extends State<_EchoBody> {
                         const SizedBox(width: 12),
                       ],
                       Expanded(
-                        child: Text(
+                        child: EmphasizedText(
                           info.skillTextAt(_skillLevel) ?? info.skill!,
-                          style: theme.textTheme.bodyMedium,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
@@ -294,6 +300,7 @@ class _EchoBodyState extends State<_EchoBody> {
                       for (final (pieces, text) in set.effects)
                         '${t.guide.pieces(n: pieces)}: $text',
                     ].join('\n'),
+                    emphasizeNumbers: true,
                     showDivider: i != info.sets.length - 1,
                   ),
               ],

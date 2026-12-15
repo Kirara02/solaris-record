@@ -451,7 +451,13 @@
     "birthday": "生日",
     "region": "地區",
     "affiliation": "所屬",
-    "voiceActor": "配音"
+    "voiceActor": "配音",
+    "ascension": "突破材料",
+    "ascensionTotal": "合計",
+    "characterMaterials": "角色材料",
+    "skillMaterials": "主要技能",
+    "maxMaterials": "角色與技能滿級",
+    "rank": "精煉"
   },
   "update": {
     "title": "有可用更新",
@@ -514,6 +520,8 @@
     "toggleGroup": "展開或收合探索",
     "matrix": "終焉矩陣",
     "matrixDesc": "依週期查看增益、首領與目標分數",
+    "team": "配隊",
+    "teamDesc": "選擇三名共鳴者，查看他們的變奏技能增益與聲骸套裝效果",
     "story": "劇情檔案",
     "storyDesc": "主線、同伴與活動劇情",
     "bestiary": "敵人圖鑑",
@@ -527,7 +535,11 @@
     "echoCount(plural)": {
       "other": "{n} 個"
     },
+    "weaponCount(plural)": {
+      "other": "{n}個"
+    },
     "echo": "聲骸",
+    "cost": "COST {n}",
     "search": "依名稱搜尋",
     "noResults": "沒有符合搜尋的內容。",
     "error": "無法載入列表。請檢查網路後重試。",
@@ -553,7 +565,10 @@
     "element": "屬性",
     "weapon": "武器",
     "rarity": "稀有度",
-    "class": "等級"
+    "class": "等級",
+    "sort": "排序",
+    "newestFirst": "最新優先",
+    "oldestFirst": "最早優先"
   },
   "redeem": {
     "title": "兌換碼",
@@ -610,6 +625,49 @@
     "empty": "暫無劇情",
     "noResults": "沒有符合的劇情",
     "notFound": "這段劇情沒有文字"
+  },
+  "team": {
+    "title": "配隊",
+    "slot": "位置 {n}",
+    "addResonator": "加入共鳴者",
+    "changeResonator": "更換共鳴者",
+    "remove": "移除",
+    "clear": "清空隊伍",
+    "clearConfirm": "移除三名共鳴者及其套裝？",
+    "cancel": "取消",
+    "outro": "延奏技能",
+    "intro": "變奏技能",
+    "noSkills": "此共鳴者沒有延奏或變奏技能說明。",
+    "sets": "聲骸套裝",
+    "piecesLeft": "剩餘 {n}/5 件",
+    "addSet": "新增套裝",
+    "piece": "{n} 件套",
+    "fewer": "減少件數",
+    "more": "增加件數",
+    "pickResonator": "選擇共鳴者",
+    "pickSet": "選擇聲骸套裝",
+    "search": "搜尋",
+    "noResults": "找不到",
+    "taken": "已在隊伍中",
+    "error": "無法載入資料，請檢查網路後重試。",
+    "note": "增益依遊戲內描述顯示，不會累加，且可能取決於條件。",
+    "mainEcho": "主聲骸",
+    "pickEcho": "選擇聲骸",
+    "weapon": "武器",
+    "pickWeapon": "選擇武器",
+    "filter": "篩選",
+    "menu": "隊伍選項",
+    "add": "新隊伍",
+    "defaultName": "隊伍 {n}",
+    "rename": "重新命名",
+    "name": "名稱",
+    "save": "儲存",
+    "duplicate": "複製",
+    "moveEarlier": "前移",
+    "moveLater": "後移",
+    "deleteTeam": "刪除隊伍",
+    "deleteConfirm": "刪除「{name}」？",
+    "copyOf": "{name}（副本）"
   },
   "bestiary": {
     "title": "敵人圖鑑",

@@ -140,15 +140,9 @@ class ItemInfoBody extends StatelessWidget {
         if (info.effectName != null || info.effectDescription != null)
           section(
             t.info.effect,
-            SettingsGroup(
-              children: [
-                SettingsItem(
-                  icon: Icons.auto_fix_high,
-                  title: info.effectName ?? t.info.effect,
-                  subtitle: info.effectDescription,
-                  showDivider: false,
-                ),
-              ],
+            _WeaponEffect(
+              title: info.effectName ?? t.info.effect,
+              text: info.effectDescription,
             ),
           ),
         if (info.stats.isNotEmpty)
@@ -160,6 +154,23 @@ class ItemInfoBody extends StatelessWidget {
           ),
         if (info.skills.isNotEmpty)
           section(t.info.skills, ItemSkillsGroup(skills: info.skills)),
+        if (info.ascension.isNotEmpty)
+          section(
+            t.info.ascension,
+            ItemMaterialsGroup(
+              lang: lang,
+              groups: [
+                (
+                  isResonator
+                      ? t.info.characterMaterials
+                      : t.info.ascensionTotal,
+                  info.ascension,
+                ),
+                (t.info.skillMaterials, info.skillMaterials),
+                (t.info.maxMaterials, info.maxMaterials),
+              ],
+            ),
+          ),
         if (info.chain.isNotEmpty)
           section(t.info.chain, ItemChainGroup(chain: info.chain)),
         if (info.profile != null)
@@ -278,6 +289,77 @@ class _LevelStatsState extends State<_LevelStats> {
           ),
         ),
         _rows(context, widget.stats, _level),
+      ],
+    );
+  }
+}
+
+/// A weapon's passive. When it lists a value per rank (`12%/15%/...`), a
+/// slider picks the rank and the text shows that rank's values only.
+class _WeaponEffect extends StatefulWidget {
+  const _WeaponEffect({required this.title, required this.text});
+
+  final String title;
+  final String? text;
+
+  @override
+  State<_WeaponEffect> createState() => _WeaponEffectState();
+}
+
+class _WeaponEffectState extends State<_WeaponEffect> {
+  static const _maxRank = 5;
+  int _rank = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final text = widget.text;
+    final ranked = hasWeaponRanks(text);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (ranked)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Text(
+                  context.t.info.rank,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'R$_rank',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Expanded(
+                  child: AppSlider(
+                    min: 1,
+                    max: _maxRank.toDouble(),
+                    divisions: _maxRank - 1,
+                    value: _rank.toDouble(),
+                    label: 'R$_rank',
+                    onChanged: (v) => setState(() => _rank = v.round()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        SettingsGroup(
+          children: [
+            SettingsItem(
+              icon: Icons.auto_fix_high,
+              title: widget.title,
+              subtitle: text == null ? null : weaponTextAtRank(text, _rank),
+              emphasizeNumbers: true,
+              showDivider: false,
+            ),
+          ],
+        ),
       ],
     );
   }

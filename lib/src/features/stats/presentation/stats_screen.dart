@@ -19,6 +19,7 @@ import '../../share/presentation/share_dialog.dart';
 import '../domain/pool_type.dart';
 import '../pool_selection.dart';
 import 'overview_view.dart';
+import 'pool_icon.dart';
 import 'pool_view.dart';
 
 class StatsScreen extends ConsumerWidget {
@@ -163,6 +164,9 @@ class _PoolSelector extends StatelessWidget {
                   child: AppChoiceChip(
                     glass: true,
                     label: p.label(t),
+                    leadingBuilder: poolTideIconUrl(p) == null
+                        ? null
+                        : (_) => PoolIcon(p, size: 22),
                     selected: p == selected,
                     onSelected: () => onSelected(p),
                   ),

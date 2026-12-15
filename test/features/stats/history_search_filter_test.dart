@@ -148,7 +148,7 @@ void main() {
     await tester.tap(find.byTooltip('Rows per page'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.widgetWithText(PopupMenuItem<int>, '50'));
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, '50'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
