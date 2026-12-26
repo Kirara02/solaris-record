@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../domain/update_channel.dart';
 import '../domain/update_info.dart';
 
 final _log = Logger('update');
@@ -39,6 +40,10 @@ class UpdateService {
   Future<UpdateInfo?> fetchLatest(String platform) =>
       _fetchRelease('latest', platform);
 
+  /// The rolling `nightly` pre-release, or null when none is published.
+  Future<UpdateInfo?> fetchNightly(String platform) =>
+      _fetchRelease('tags/nightly', platform);
+
   /// The release published for [version], or null when there is none (for
   /// example a build that was never tagged).
   Future<UpdateInfo?> fetchVersion(String version, String platform) =>
@@ -69,9 +74,19 @@ class UpdateService {
       for (final a in (data['assets'] as List?) ?? const [])
         if (a is Map<String, dynamic>) ?_parseAsset(a),
     ];
+    final body = data['body'] as String? ?? '';
+    final build = releaseBuild(body);
+    var version = tag.replaceFirst(RegExp(r'^[vV]'), '');
+    if (tag == 'nightly') {
+      // The tag doesn't move with the version; the title carries it.
+      final base = RegExp(r'\d+\.\d+\.\d+').firstMatch('${data['name']}');
+      if (base == null || build == null) return null;
+      version = nightlyVersion(base[0]!, build);
+    }
     return UpdateInfo(
-      version: tag.replaceFirst(RegExp(r'^[vV]'), ''),
-      notes: data['body'] as String? ?? '',
+      version: version,
+      build: build,
+      notes: body,
       pageUrl:
           data['html_url'] as String? ??
           'https://github.com/$githubRepo/releases',

@@ -58,7 +58,7 @@ Changes that should go live without a release (a new redeem code, an announcemen
 
 ## Making a release
 
-1. Add a `## <version>` section to `CHANGELOG.md` listing what is new (the workflow shows it on the release page and refuses to run without it). Then set the new version in `pubspec.yaml`, for example `version: 1.0.1+2`. Only the `1.0.1` part is used; CI sets the build number.
+1. Add a `## <version>` section to `CHANGELOG.md` listing what is new (the workflow shows it on the release page and refuses to run without it). Then set the new version in `pubspec.yaml`, for example `version: 1.0.1+2`. Only the `1.0.1` part is used; CI sets the build number to the commit count.
 2. Merge `dev` into `main` (pull request), and wait for the CI check to pass.
 3. Tag and push:
 
@@ -84,3 +84,11 @@ Pre-releases and drafts are not offered: only the latest stable release counts.
 - **Windows and macOS builds are not code-signed.** Windows shows a SmartScreen warning and macOS asks the user to remove the quarantine flag (`xattr`) or use *Open Anyway* in Privacy & Security; right-click → Open no longer works on macOS 15 and later. Signing needs a paid certificate (a Windows code-signing certificate, or an Apple Developer ID with notarization).
 - **iOS** is an unsigned IPA (`…-ios-unsigned.ipa`). It has to be signed by the user with AltStore, Sideloadly or TrollStore (a free Apple ID's signature lasts 7 days). There is no TestFlight or App Store build, which needs an Apple Developer account, and no in-app update check: install each new IPA yourself.
 - **Web** is not built: the database needs extra wasm files and the game's API is probably blocked by CORS in browsers.
+
+## Nightly builds
+
+The same workflow builds `dev` every night at 01:00 WIB, and on demand (`gh workflow run release.yml`), and replaces the single `nightly` pre-release. A scheduled run is skipped when `dev` hasn't moved. GitHub only runs schedules and manual starts from the workflow file on `main`.
+
+Stable and nightly install over each other (same app id and signing key). Their build numbers are both the commit count, and each release body ends with `<!-- build: N -->`, which the app reads: it never offers a build numbered below the installed one, so someone on nightly returns to stable with the next stable release. The app finds a nightly's version in the release title (`Nightly 1.11.0 (245)`).
+
+Schema changes reach nightly users first, so keep every `onUpgrade` step working from the last nightly, not only from the last release.

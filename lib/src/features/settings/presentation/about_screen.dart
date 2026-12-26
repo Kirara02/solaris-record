@@ -8,10 +8,13 @@ import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/layout/window_size.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_logo.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
+import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../../announcements/announcements_providers.dart';
+import '../../update/domain/update_channel.dart';
 import '../../update/domain/update_platform.dart';
 import '../../update/presentation/update_actions.dart';
 import '../../update/presentation/update_dialog.dart';
@@ -29,6 +32,11 @@ class AboutScreen extends ConsumerStatefulWidget {
 class _AboutScreenState extends ConsumerState<AboutScreen> {
   bool _checking = false;
 
+  static String _installed(String version) =>
+      builtChannel == UpdateChannel.nightly
+      ? nightlyVersion(version, builtNumber)
+      : version;
+
   /// Asks GitHub for a newer release and says what it found. Unlike the
   /// automatic check it also offers a version the user skipped.
   Future<void> _checkNow() async {
@@ -43,9 +51,34 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
         await showUpdateDialog(context, result);
       case UpdateUpToDate():
         messenger.showMessage(t.update.upToDate);
+      case UpdateChannelWaiting(:final channel):
+        messenger.showMessage(
+          channel == UpdateChannel.stable
+              ? t.update.waitStable
+              : t.update.waitNightly,
+        );
       case UpdateCheckFailed():
         messenger.showMessage(t.update.checkFailed);
     }
+  }
+
+  /// Follows [channel] from now on and looks for its build right away. Going
+  /// to nightly asks first.
+  Future<void> _setChannel(UpdateChannel channel) async {
+    if (_checking || channel == ref.read(updateChannelChoiceProvider)) return;
+    final t = context.t;
+    if (channel == UpdateChannel.nightly) {
+      final ok = await showConfirmDialog(
+        context,
+        title: t.update.nightlyTitle,
+        body: t.update.nightlyBody,
+        confirmLabel: t.update.nightlyConfirm,
+        cancelLabel: t.update.cancel,
+      );
+      if (!ok || !mounted) return;
+    }
+    await ref.read(updateChannelChoiceProvider.notifier).set(channel);
+    if (mounted) await _checkNow();
   }
 
   /// Opens [url] in the browser; says so when that isn't possible.
@@ -89,7 +122,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                             builder: (context, snapshot) => Text(
                               snapshot.hasData
                                   ? t.about.version(
-                                      version: snapshot.data!.version,
+                                      version: _installed(
+                                        snapshot.data!.version,
+                                      ),
                                     )
                                   : '',
                               style: theme.textTheme.bodyMedium?.copyWith(
@@ -121,6 +156,40 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                             .read(autoUpdateCheckProvider.notifier)
                             .set,
                       ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              t.update.channelTitle,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 8),
+                            AppSegmentedControl<UpdateChannel>(
+                              segments: [
+                                AppSegment(
+                                  value: UpdateChannel.stable,
+                                  label: t.update.channelStable,
+                                ),
+                                AppSegment(
+                                  value: UpdateChannel.nightly,
+                                  label: t.update.channelNightly,
+                                ),
+                              ],
+                              selected: ref.watch(updateChannelChoiceProvider),
+                              onChanged: _setChannel,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              t.update.channelHint,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       FutureBuilder<PackageInfo>(
                         future: PackageInfo.fromPlatform(),
                         builder: (context, snapshot) => SettingsItem(
@@ -130,7 +199,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                               ? t.update.checking
                               : snapshot.hasData
                               ? t.update.checkSubtitle(
-                                  version: snapshot.data!.version,
+                                  version: _installed(snapshot.data!.version),
                                 )
                               : null,
                           showDivider: false,

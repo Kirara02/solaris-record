@@ -494,7 +494,16 @@
     "autoSubtitle": "應用程式啟動時檢查是否有新版本，每天最多兩次",
     "checking": "檢查中…",
     "upToDate": "你使用的已是最新版本",
-    "checkFailed": "無法檢查更新。請檢查連線後再試一次。"
+    "checkFailed": "無法檢查更新。請檢查連線後再試一次。",
+    "channelTitle": "更新頻道",
+    "channelStable": "穩定版",
+    "channelNightly": "每夜版",
+    "channelHint": "兩者都會覆蓋安裝本應用程式，資料會保留。",
+    "nightlyTitle": "切換到每夜版？",
+    "nightlyBody": "每夜版來自尚未完成的開發內容，可能出現問題。要等下一個穩定版發布才能換回穩定版，請先匯出備份。",
+    "nightlyConfirm": "切換",
+    "waitStable": "最新穩定版比目前版本舊，將在下一個穩定版發布時提供。",
+    "waitNightly": "暫時沒有更新的每夜版，建置後會提供。"
   },
   "whatsNewDialog": {
     "title": "{version} 的新增內容",

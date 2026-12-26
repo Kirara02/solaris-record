@@ -1,10 +1,21 @@
 name: Release
 
-# Pushing a tag like v1.2.3 builds every platform and publishes a GitHub
-# Release with the downloads. See docs/RELEASING.md.
+# Two channels, told apart by how the run started. See docs/RELEASING.md.
+#  - stable: pushing a tag like v1.2.3 builds every platform and publishes a
+#    GitHub Release with the downloads.
+#  - nightly: every night (and from the Actions tab) builds `dev` and replaces
+#    the `nightly` pre-release. Skipped when `dev` hasn't moved.
+# Both number their builds by commit count, so each installs over the other.
 on:
   push:
     tags: ['v*']
+  schedule:
+    - cron: '0 18 * * *' # 01:00 WIB
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.event_name == 'push' && github.ref || 'nightly' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -17,29 +28,58 @@ jobs:
       name: ${{ steps.v.outputs.name }}
       base: ${{ steps.v.outputs.base }}
       prerelease: ${{ steps.v.outputs.prerelease }}
+      channel: ${{ steps.v.outputs.channel }}
+      build: ${{ steps.v.outputs.build }}
+      sha: ${{ steps.v.outputs.sha }}
+      skip: ${{ steps.v.outputs.skip }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || 'dev' }}
+          fetch-depth: 0
       - id: v
-        name: Tag must match the version in pubspec.yaml
+        name: Work out the channel, version and build number
         run: |
-          name="${GITHUB_REF_NAME#v}"
-          base="${name%%-*}"
           pubspec=$(sed -nE 's/^version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' pubspec.yaml)
-          if [ "$base" != "$pubspec" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml version $pubspec"
-            exit 1
+          sha=$(git rev-parse HEAD)
+          skip=false
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            channel=stable
+            name="${GITHUB_REF_NAME#v}"
+            base="${name%%-*}"
+            if [ "$base" != "$pubspec" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml version $pubspec"
+              exit 1
+            fi
+          else
+            channel=nightly
+            name=nightly
+            base="$pubspec"
+            published=$(git ls-remote origin refs/tags/nightly | cut -f1)
+            if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$published" = "$sha" ]; then
+              echo "dev hasn't moved since the last nightly."
+              skip=true
+            fi
           fi
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "base=$base" >> "$GITHUB_OUTPUT"
-          case "$name" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
+          {
+            echo "channel=$channel"
+            echo "name=$name"
+            echo "base=$base"
+            echo "build=$(git rev-list --count HEAD)"
+            echo "sha=$sha"
+            echo "skip=$skip"
+          } >> "$GITHUB_OUTPUT"
+          case "$name" in *-*|nightly) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
       # Fail now, before any build, if CHANGELOG.md has no section for this tag.
       - name: CHANGELOG has notes for this version
+        if: github.event_name == 'push'
         env:
           NAME: ${{ steps.v.outputs.name }}
         run: bash tool/release_notes.sh "$NAME" > /dev/null
 
   android:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Holds the signing secrets, and can require a manual approval (Settings →
@@ -47,12 +87,15 @@ jobs:
     environment: release
     env:
       NAME: ${{ needs.version.outputs.name }}
+      LABEL: ${{ needs.version.outputs.channel == 'stable' && format('v{0}', needs.version.outputs.name) || 'nightly' }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -83,13 +126,15 @@ jobs:
       - run: >
           flutter build apk --release --split-per-abi
           --build-name=${{ needs.version.outputs.base }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ needs.version.outputs.build }}
+          --dart-define=CHANNEL=${{ needs.version.outputs.channel }}
+          --dart-define=BUILD_NUMBER=${{ needs.version.outputs.build }}
 
       - name: Name the files
         run: |
           mkdir out
           for abi in arm64-v8a armeabi-v7a x86_64; do
-            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "out/solaris-record-v$NAME-android-$abi.apk"
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "out/solaris-record-$LABEL-android-$abi.apk"
           done
       - uses: actions/upload-artifact@v7
         with:
@@ -99,12 +144,16 @@ jobs:
 
   windows:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: windows-latest
     timeout-minutes: 30
     env:
       NAME: ${{ needs.version.outputs.name }}
+      LABEL: ${{ needs.version.outputs.channel == 'stable' && format('v{0}', needs.version.outputs.name) || 'nightly' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       # flutter-action unpacks the SDK with unzip, which the Windows image no
       # longer ships.
       - name: Install unzip
@@ -117,12 +166,14 @@ jobs:
       - run: >
           flutter build windows --release
           --build-name=${{ needs.version.outputs.base }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ needs.version.outputs.build }}
+          --dart-define=CHANNEL=${{ needs.version.outputs.channel }}
+          --dart-define=BUILD_NUMBER=${{ needs.version.outputs.build }}
       - name: Zip
         shell: pwsh
         run: |
           New-Item -ItemType Directory out | Out-Null
-          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "out/solaris-record-v$env:NAME-windows-x64.zip"
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "out/solaris-record-$env:LABEL-windows-x64.zip"
       - uses: actions/upload-artifact@v7
         with:
           name: windows
@@ -131,23 +182,29 @@ jobs:
 
   linux:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       NAME: ${{ needs.version.outputs.name }}
+      LABEL: ${{ needs.version.outputs.channel == 'stable' && format('v{0}', needs.version.outputs.name) || 'nightly' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - uses: ./.github/actions/flutter-setup
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsqlite3-dev
       - run: >
           flutter build linux --release
           --build-name=${{ needs.version.outputs.base }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ needs.version.outputs.build }}
+          --dart-define=CHANNEL=${{ needs.version.outputs.channel }}
+          --dart-define=BUILD_NUMBER=${{ needs.version.outputs.build }}
       - name: Archive
         run: |
           mkdir out
-          tar -C build/linux/x64/release/bundle -czf "out/solaris-record-v$NAME-linux-x64.tar.gz" .
+          tar -C build/linux/x64/release/bundle -czf "out/solaris-record-$LABEL-linux-x64.tar.gz" .
       - uses: actions/upload-artifact@v7
         with:
           name: linux
@@ -156,17 +213,23 @@ jobs:
 
   macos:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: macos-latest
     timeout-minutes: 30
     env:
       NAME: ${{ needs.version.outputs.name }}
+      LABEL: ${{ needs.version.outputs.channel == 'stable' && format('v{0}', needs.version.outputs.name) || 'nightly' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - uses: ./.github/actions/flutter-setup
       - run: >
           flutter build macos --release
           --build-name=${{ needs.version.outputs.base }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ needs.version.outputs.build }}
+          --dart-define=CHANNEL=${{ needs.version.outputs.channel }}
+          --dart-define=BUILD_NUMBER=${{ needs.version.outputs.build }}
       # The bundle file is still named after the Xcode product; the app's
       # display name is already "Solaris Record", so rename it for the download.
       - name: Package
@@ -174,7 +237,7 @@ jobs:
           mkdir out stage
           cp -R build/macos/Build/Products/Release/solaris_record_app.app "stage/Solaris Record.app"
           # The zip stays for older app versions, whose updater looks for it.
-          ditto -c -k --sequesterRsrc --keepParent "stage/Solaris Record.app" "out/solaris-record-v$NAME-macos.zip"
+          ditto -c -k --sequesterRsrc --keepParent "stage/Solaris Record.app" "out/solaris-record-$LABEL-macos.zip"
           # A disk image with an Applications shortcut to drag the app onto.
           brew install create-dmg
           create-dmg \
@@ -185,7 +248,7 @@ jobs:
             --icon "Solaris Record.app" 160 180 \
             --hide-extension "Solaris Record.app" \
             --app-drop-link 440 180 \
-            "out/solaris-record-v$NAME-macos.dmg" \
+            "out/solaris-record-$LABEL-macos.dmg" \
             stage/
       - uses: actions/upload-artifact@v7
         with:
@@ -195,18 +258,24 @@ jobs:
 
   ios:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: macos-latest
     timeout-minutes: 40
     env:
       NAME: ${{ needs.version.outputs.name }}
+      LABEL: ${{ needs.version.outputs.channel == 'stable' && format('v{0}', needs.version.outputs.name) || 'nightly' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - uses: ./.github/actions/flutter-setup
       # Prepares Generated.xcconfig and the plugins without compiling.
       - run: >
           flutter build ios --release --no-codesign --config-only
           --build-name=${{ needs.version.outputs.base }}
-          --build-number=${{ github.run_number }}
+          --build-number=${{ needs.version.outputs.build }}
+          --dart-define=CHANNEL=${{ needs.version.outputs.channel }}
+          --dart-define=BUILD_NUMBER=${{ needs.version.outputs.build }}
       # Archive with signing off (the empty team also overrides the one saved
       # in the Xcode project), then wrap the app in an unsigned IPA that
       # AltStore, Sideloadly or TrollStore can sign on the user's side.
@@ -220,7 +289,7 @@ jobs:
             CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
           mkdir -p out build/ipa/Payload
           cp -R build/Runner.xcarchive/Products/Applications/Runner.app build/ipa/Payload/
-          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/out/solaris-record-v$NAME-ios-unsigned.ipa" Payload)
+          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/out/solaris-record-$LABEL-ios-unsigned.ipa" Payload)
           ls -l out
       - uses: actions/upload-artifact@v7
         with:
@@ -236,14 +305,29 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          fetch-depth: 0
       - name: Compose the release notes
         env:
           NAME: ${{ needs.version.outputs.name }}
+          BASE: ${{ needs.version.outputs.base }}
+          BUILD: ${{ needs.version.outputs.build }}
+          CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
           {
-            bash tool/release_notes.sh "$NAME"
+            if [ "$CHANNEL" = stable ]; then
+              bash tool/release_notes.sh "$NAME"
+            else
+              echo "Nightly build of $BASE from the dev branch. It may break."
+              echo
+              echo "### Latest changes"
+              git log --no-merges --pretty='- %s' -n 20
+            fi
             echo
             cat .github/release-footer.md
+            echo
+            echo "<!-- build: $BUILD -->"
           } > "$RUNNER_TEMP/notes.md"
       - uses: actions/download-artifact@v8
         with:
@@ -253,8 +337,24 @@ jobs:
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v3
+        if: needs.version.outputs.channel == 'stable'
         with:
           files: dist/*
           generate_release_notes: true
           prerelease: ${{ needs.version.outputs.prerelease }}
           body_path: ${{ runner.temp }}/notes.md
+      # One rolling pre-release: recreated so the tag moves and no old file
+      # stays. The app reads the version from the title.
+      - name: Replace the nightly pre-release
+        if: needs.version.outputs.channel == 'nightly'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.version.outputs.base }}
+          BUILD: ${{ needs.version.outputs.build }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          gh release delete nightly --cleanup-tag --yes || true
+          gh release create nightly dist/* \
+            --prerelease --target "$SHA" \
+            --title "Nightly $BASE ($BUILD)" \
+            --notes-file "$RUNNER_TEMP/notes.md"

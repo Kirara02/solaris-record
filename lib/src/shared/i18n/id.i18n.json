@@ -494,7 +494,16 @@
     "autoSubtitle": "Cari versi baru saat app dibuka, paling banyak dua kali sehari",
     "checking": "Memeriksa…",
     "upToDate": "Anda sudah memakai versi terbaru",
-    "checkFailed": "Gagal memeriksa pembaruan. Periksa koneksi Anda dan coba lagi."
+    "checkFailed": "Gagal memeriksa pembaruan. Periksa koneksi Anda dan coba lagi.",
+    "channelTitle": "Channel update",
+    "channelStable": "Stable",
+    "channelNightly": "Nightly",
+    "channelHint": "Keduanya menimpa aplikasi ini dan datamu tetap ada.",
+    "nightlyTitle": "Pindah ke nightly?",
+    "nightlyBody": "Build nightly berasal dari pekerjaan yang belum selesai dan bisa bermasalah. Kembali ke stable baru bisa pada rilis stable berikutnya, jadi ekspor backup dulu.",
+    "nightlyConfirm": "Pindah",
+    "waitStable": "Rilis stable terbaru lebih lama daripada build ini. Akan ditawarkan pada rilis stable berikutnya.",
+    "waitNightly": "Belum ada nightly yang lebih baru. Akan ditawarkan begitu dibuat."
   },
   "whatsNewDialog": {
     "title": "Yang baru di {version}",

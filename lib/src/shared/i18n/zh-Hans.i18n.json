@@ -494,7 +494,16 @@
     "autoSubtitle": "应用启动时检查新版本，每天最多两次",
     "checking": "检查中…",
     "upToDate": "已是最新版本",
-    "checkFailed": "无法检查更新，请检查网络连接后重试。"
+    "checkFailed": "无法检查更新，请检查网络连接后重试。",
+    "channelTitle": "更新通道",
+    "channelStable": "稳定版",
+    "channelNightly": "每夜版",
+    "channelHint": "两者都会覆盖安装本应用，数据会保留。",
+    "nightlyTitle": "切换到每夜版？",
+    "nightlyBody": "每夜版来自尚未完成的开发内容，可能出现问题。只有等下一个稳定版发布才能换回稳定版，请先导出备份。",
+    "nightlyConfirm": "切换",
+    "waitStable": "最新稳定版比当前版本旧，将在下一个稳定版发布时提供。",
+    "waitNightly": "暂时没有更新的每夜版，构建后会提供。"
   },
   "whatsNewDialog": {
     "title": "{version} 更新内容",

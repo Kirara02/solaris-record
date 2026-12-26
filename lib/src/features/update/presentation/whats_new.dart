@@ -8,6 +8,7 @@ import '../../../data/providers.dart';
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/layout/app_dialog_route.dart';
 import '../../../shared/widgets/app_dialog.dart';
+import '../domain/update_channel.dart';
 import '../domain/update_info.dart';
 import '../domain/update_platform.dart';
 import '../update_providers.dart';
@@ -20,6 +21,8 @@ const _lastSeenKey = 'last_seen_version';
 /// installed, once. A first launch only records the version (there is nothing
 /// to explain yet), and a failed lookup is retried at the next launch.
 Future<void> showWhatsNewIfNeeded(BuildContext context, WidgetRef ref) async {
+  // A nightly has no release of its own version to take notes from.
+  if (builtChannel == UpdateChannel.nightly) return;
   final prefs = ref.read(sharedPreferencesProvider);
   final current = (await PackageInfo.fromPlatform()).version;
   final seen = prefs.getString(_lastSeenKey);

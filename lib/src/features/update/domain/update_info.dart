@@ -23,6 +23,7 @@ class UpdateInfo {
     required this.pageUrl,
     this.publishedAt,
     this.asset,
+    this.build,
   });
 
   /// Version without the leading `v` (tag `v1.0.1` gives `1.0.1`).
@@ -37,6 +38,16 @@ class UpdateInfo {
 
   /// The file for this device, null when the release has none for it.
   final UpdateAsset? asset;
+
+  /// The build number the workflow wrote into the release body, null for
+  /// releases made before it did.
+  final int? build;
+}
+
+/// The `<!-- build: 245 -->` marker of a release body.
+int? releaseBuild(String body) {
+  final match = RegExp(r'<!--\s*build:\s*(\d+)\s*-->').firstMatch(body);
+  return match == null ? null : int.tryParse(match[1]!);
 }
 
 /// Whether [latest] is a newer version than [current].
