@@ -9,7 +9,7 @@ import '../../../data/preferences.dart';
 import '../../announcements/announcements_providers.dart';
 import '../../announcements/presentation/announcement_dialog.dart';
 import '../../shell/rail_state.dart';
-import '../domain/update_info.dart';
+import '../domain/update_channel.dart';
 import '../domain/update_platform.dart';
 import '../update_providers.dart';
 import 'update_actions.dart';
@@ -93,7 +93,13 @@ class _UpdateStartupCheckState extends ConsumerState<UpdateStartupCheck> {
     }
     final current = await ref.read(appVersionProvider.future);
     final installed =
-        current != null && !isNewerVersion(pending.version, current);
+        current != null &&
+        isUpdateInstalled(
+          pending.version,
+          installed: builtChannel,
+          installedVersion: current,
+          installedBuild: builtNumber,
+        );
     if (installed || !File(pending.path).existsSync()) {
       await notifier.dismiss();
       unawaited(service.clearDownloads());

@@ -498,7 +498,16 @@
     "autoSubtitle": "Look for a new version when the app starts, at most twice a day",
     "checking": "Checking…",
     "upToDate": "You're on the latest version",
-    "checkFailed": "Couldn't check for updates. Check your connection and try again."
+    "checkFailed": "Couldn't check for updates. Check your connection and try again.",
+    "channelTitle": "Update channel",
+    "channelStable": "Stable",
+    "channelNightly": "Nightly",
+    "channelHint": "Both install over this app and keep your data.",
+    "nightlyTitle": "Switch to nightly?",
+    "nightlyBody": "Nightly builds are made from unfinished work and may break. You can only return to stable with the next stable release, so export a backup first.",
+    "nightlyConfirm": "Switch",
+    "waitStable": "The latest stable release is older than this build. It will be offered with the next stable release.",
+    "waitNightly": "No newer nightly yet. It will be offered when one is built."
   },
   "whatsNewDialog": {
     "title": "What's new in {version}",

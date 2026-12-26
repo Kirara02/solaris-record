@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/preferences.dart';
 import 'data/update_notifier.dart';
 import 'data/update_service.dart';
+import 'domain/update_channel.dart';
 
 part 'update_providers.g.dart';
 
@@ -34,6 +35,24 @@ class AutoUpdateCheck extends _$AutoUpdateCheck {
   Future<void> set(bool value) async {
     state = value;
     await ref.read(sharedPreferencesProvider).setBool(_key, value);
+  }
+}
+
+/// The releases to follow. Until the user picks one, the channel this build
+/// came from.
+@Riverpod(keepAlive: true)
+class UpdateChannelChoice extends _$UpdateChannelChoice {
+  static const _key = 'update_channel';
+
+  @override
+  UpdateChannel build() {
+    final saved = ref.watch(sharedPreferencesProvider).getString(_key);
+    return saved == null ? builtChannel : UpdateChannel.parse(saved);
+  }
+
+  Future<void> set(UpdateChannel channel) async {
+    state = channel;
+    await ref.read(sharedPreferencesProvider).setString(_key, channel.name);
   }
 }
 
