@@ -324,7 +324,7 @@ jobs:
               # Only what the last stable release doesn't have.
               last=$(git describe --tags --abbrev=0 --match 'v*')
               echo "### Changes since $last"
-              changes=$(git log --no-merges --pretty='- %s' "$last"..HEAD)
+              changes=$(git log --no-merges --pretty='- %s (%h)' "$last"..HEAD)
               echo "${changes:-No changes since the last stable release.}"
             fi
             echo
