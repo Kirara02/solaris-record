@@ -4,6 +4,21 @@ Release notes, newest first. Each release needs a section headed `## <version>`
 (for example `## 1.0.1`) before its tag is pushed: the release workflow shows
 that section on the GitHub release and fails if it is missing.
 
+## 1.12.0
+
+You can now choose between stable releases and nightly builds.
+
+### What's new
+- **Update channel.** About has a *Stable* / *Nightly* choice, and the update check follows it. Nightly builds are made every night from unfinished work, so they may break. Both install over the app and keep your data.
+- **Going back to stable.** The app never installs an older build over a newer one, so after switching from nightly to stable you get the next stable release. Export a backup before you switch to nightly.
+
+### Fixes
+- **5★ bubbles.** The list is centred instead of sitting against the left edge.
+
+### Notes
+- Updated the Android build tools (AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0) and packages.
+- The new translations were machine-made and have not been reviewed by native speakers.
+
 ## 1.11.0
 
 A team builder joins the Explore tab, and the guide shows what to farm.
