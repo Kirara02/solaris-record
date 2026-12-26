@@ -321,8 +321,11 @@ jobs:
             else
               echo "Nightly build of $BASE from the dev branch. It may break."
               echo
-              echo "### Latest changes"
-              git log --no-merges --pretty='- %s' -n 20
+              # Only what the last stable release doesn't have.
+              last=$(git describe --tags --abbrev=0 --match 'v*')
+              echo "### Changes since $last"
+              changes=$(git log --no-merges --pretty='- %s' "$last"..HEAD)
+              echo "${changes:-No changes since the last stable release.}"
             fi
             echo
             cat .github/release-footer.md
