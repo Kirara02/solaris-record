@@ -179,9 +179,7 @@ class FiveStarBubbles extends ConsumerWidget {
                           onTap: () => open(entries[i]),
                         ),
                       )
-                    : Wrap(
-                        spacing: 10,
-                        runSpacing: 14,
+                    : _CenteredBubbles(
                         children: [
                           for (final e in entries)
                             FiveStarBubble(
@@ -194,14 +192,18 @@ class FiveStarBubbles extends ConsumerWidget {
               ),
               if (pool.hasFiftyFifty) ...[
                 const SizedBox(height: 20),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 8,
-                  children: [
-                    _LegendDot(scheme.primary, t.stats.won),
-                    _LegendDot(scheme.error, t.stats.lost),
-                    _LegendDot(scheme.tertiary, t.stats.guaranteed),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      _LegendDot(scheme.primary, t.stats.won),
+                      _LegendDot(scheme.error, t.stats.lost),
+                      _LegendDot(scheme.tertiary, t.stats.guaranteed),
+                    ],
+                  ),
                 ),
               ],
             ],
@@ -210,6 +212,31 @@ class FiveStarBubbles extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Bubbles in as many columns as fit, the block centred so the spare width is
+/// split between both sides. A short last row stays aligned with the columns.
+class _CenteredBubbles extends StatelessWidget {
+  const _CenteredBubbles({required this.children});
+
+  final List<Widget> children;
+
+  static const _spacing = 10.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const slot = FiveStarBubble.width + _spacing;
+      final fit = ((constraints.maxWidth + _spacing) / slot).floor();
+      final columns = fit.clamp(1, children.isEmpty ? 1 : children.length);
+      return Center(
+        child: SizedBox(
+          width: columns * slot - _spacing,
+          child: Wrap(spacing: _spacing, runSpacing: 14, children: children),
+        ),
+      );
+    },
+  );
 }
 
 /// Details of a 5★ (pulls used, time, 50/50 result): a bottom sheet on compact
@@ -348,6 +375,7 @@ class FiveStarBubble extends StatelessWidget {
   final int threshold;
   final VoidCallback? onTap;
 
+  static const width = 64.0;
   static const _size = 52.0;
 
   @override
@@ -357,7 +385,7 @@ class FiveStarBubble extends StatelessWidget {
     final (bg, fg) = luckColors(context, entry.pullsUsed, threshold: threshold);
 
     return SizedBox(
-      width: 64,
+      width: width,
       child: InkWell(
         onTap: onTap,
         borderRadius: context.tokens.borderRadiusControl,
