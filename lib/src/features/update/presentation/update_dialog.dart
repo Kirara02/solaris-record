@@ -217,9 +217,11 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _VersionChip(
-                        label: t.update.current,
-                        version: widget.update.currentVersion,
+                      Flexible(
+                        child: _VersionChip(
+                          label: t.update.current,
+                          version: widget.update.currentVersion,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       AdaptiveIcon(
@@ -228,10 +230,12 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
                         color: scheme.primary,
                       ),
                       const SizedBox(width: 12),
-                      _VersionChip(
-                        label: t.update.latest,
-                        version: _info.version,
-                        highlighted: true,
+                      Flexible(
+                        child: _VersionChip(
+                          label: t.update.latest,
+                          version: _info.version,
+                          highlighted: true,
+                        ),
                       ),
                     ],
                   ),
@@ -369,7 +373,10 @@ class _VersionChip extends StatelessWidget {
             borderRadius: context.tokens.borderRadiusCard,
           ),
           child: Text(
-            'v$version',
+            // A nightly's `-nightly.179` goes on its own line, so two
+            // versions fit side by side on a phone.
+            'v${version.replaceFirst('-nightly.', '\nnightly ')}',
+            textAlign: TextAlign.center,
             style: theme.textTheme.labelLarge?.copyWith(
               color: highlighted
                   ? scheme.onPrimaryContainer
