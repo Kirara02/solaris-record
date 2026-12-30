@@ -48,7 +48,14 @@ Releases on GitHub include:
 - **Windows**: zip. **Linux**: tar.gz. **macOS**: dmg (zip too). **iOS**: an unsigned IPA to sideload with AltStore, Sideloadly or TrollStore.
 - `SHA256SUMS.txt` to verify downloads.
 
-Windows, macOS and iOS builds are unsigned. Web is not published (see [docs/RELEASING.md](docs/RELEASING.md)). On non-Android platforms, an update opens the download in your browser.
+Windows, macOS and iOS builds are unsigned. On desktop, an update opens the download in your browser.
+
+### Web
+
+- **Stable:** https://solaris-record.kirara-dev.my.id
+- **Nightly** (built from unfinished work): https://solaris-record-nightly.kirara-dev.my.id
+
+Records stay in your browser, separately for each site, and a browser may delete them, so export a backup now and then. The synced backup folder is not available on the web.
 
 ## How it gets your records
 
