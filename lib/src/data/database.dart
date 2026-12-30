@@ -52,7 +52,17 @@ class ConveneRecords extends Table {
 @DriftDatabase(tables: [Accounts, ConveneRecords])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: databaseName));
+    : super(
+        executor ??
+            driftDatabase(
+              name: databaseName,
+              // Read in the browser only; both files are in `web/`.
+              web: DriftWebOptions(
+                sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+                driftWorker: Uri.parse('drift_worker.js'),
+              ),
+            ),
+      );
 
   @override
   int get schemaVersion => 4;
