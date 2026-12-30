@@ -1,6 +1,6 @@
 # Releasing
 
-Releases are built by GitHub Actions (`.github/workflows/release.yml`) when you push a version tag. Android, Windows, Linux, macOS and iOS (unsigned) are built; web is not.
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) when you push a version tag. Android, Windows, Linux, macOS and iOS (unsigned) are built. The web version is deployed by its own workflow, see [Web](#web).
 
 ## One-time setup: Android signing key
 
@@ -83,7 +83,7 @@ Pre-releases and drafts are not offered: only the latest stable release counts.
 
 - **Windows and macOS builds are not code-signed.** Windows shows a SmartScreen warning and macOS asks the user to remove the quarantine flag (`xattr`) or use *Open Anyway* in Privacy & Security; right-click → Open no longer works on macOS 15 and later. Signing needs a paid certificate (a Windows code-signing certificate, or an Apple Developer ID with notarization).
 - **iOS** is an unsigned IPA (`…-ios-unsigned.ipa`). It has to be signed by the user with AltStore, Sideloadly or TrollStore (a free Apple ID's signature lasts 7 days). There is no TestFlight or App Store build, which needs an Apple Developer account, and no in-app update check: install each new IPA yourself.
-- **Web** is not built: the database needs extra wasm files and the game's API is probably blocked by CORS in browsers.
+- **Web** data lives in the browser, per site: stable and nightly don't share it (move it with a backup), and the browser may delete it.
 
 ## Nightly builds
 
@@ -92,3 +92,32 @@ The same workflow builds `dev` every night at 01:00 WIB, and on demand (`gh work
 Stable and nightly install over each other (same app id and signing key). Their build numbers are both the commit count, and each release body ends with `<!-- build: N -->`, which the app reads: it never offers a build numbered below the installed one, so someone on nightly returns to stable with the next stable release. The app finds a nightly's version in the release title (`Nightly 1.11.0 (245)`).
 
 Schema changes reach nightly users first, so keep every `onUpgrade` step working from the last nightly, not only from the last release.
+
+## Web
+
+`.github/workflows/deploy-web.yml` deploys two sites to GitHub Pages:
+
+| Channel | Runs on | Where it goes | Address |
+|---|---|---|---|
+| stable | a `v*` tag (not a pre-release one), or a manual run | this repository's Pages | https://solaris-record.kirara-dev.my.id |
+| nightly | 01:00 WIB when `dev` has moved, or a manual run | `gh-pages` of [Kirara02/solaris-record-nightly](https://github.com/Kirara02/solaris-record-nightly) (one commit, replaced each time) | https://solaris-record-nightly.kirara-dev.my.id |
+
+Manual runs: `gh workflow run deploy-web.yml -f channel=nightly`, or `-f channel=stable` (add `-f tag=v1.2.3` for an older release). GitHub only runs schedules and manual starts from the workflow file on `main`. Stable only deploys release tags that contain the web version.
+
+Both use the same Flutter version, version name and build number as the other releases. The build copies `index.html` to `404.html`, so that reloading a page such as `/explore/guide` opens the app (the server still answers with status 404).
+
+### One-time setup
+
+DNS: add `CNAME` records `solaris-record` and `solaris-record-nightly` on `kirara-dev.my.id`, both pointing to `kirara02.github.io`. If the DNS host proxies traffic (Cloudflare's orange cloud), keep it off until GitHub has issued the certificate.
+
+Stable, in this repository:
+
+1. Settings → Pages → Source: **GitHub Actions**, then set the custom domain and, once offered, **Enforce HTTPS**.
+2. Settings → Environments → `github-pages` → Deployment branches and tags: add the tag rule `v*`. By default only the default branch may deploy, which refuses tag runs.
+
+Nightly:
+
+1. Make a key pair just for this (`ssh-keygen -t ed25519 -N "" -f nightly-web`). Add `nightly-web.pub` to the nightly repository as a deploy key **with write access**, and the private key to this repository as the secret `NIGHTLY_WEB_DEPLOY_KEY`. Then delete both files.
+2. Run the workflow once, so the `gh-pages` branch exists.
+3. In the nightly repository: Settings → Pages → Source: **Deploy from a branch**, `gh-pages`, `/ (root)`. The custom domain comes from the `CNAME` file; enable **Enforce HTTPS** once offered.
+

@@ -1,0 +1,195 @@
+name: Deploy web
+
+# Two channels, each on its own domain. See docs/RELEASING.md.
+#  - stable: a tag like v1.2.3 (or a manual run) deploys this repository's
+#    GitHub Pages.
+#  - nightly: every night (and manually) builds `dev` and pushes the site to
+#    the gh-pages branch of Kirara02/solaris-record-nightly. A scheduled run is
+#    skipped when `dev` hasn't moved.
+# Versions and build numbers are worked out as in release.yml.
+on:
+  push:
+    tags: ['v*']
+  schedule:
+    - cron: '0 18 * * *' # 01:00 WIB
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Which site to deploy
+        type: choice
+        options: [nightly, stable]
+        default: nightly
+      tag:
+        description: 'Stable only: release tag to deploy (empty for the newest)'
+        type: string
+
+concurrency:
+  group: deploy-web-${{ github.event_name == 'push' && 'stable' || inputs.channel || 'nightly' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NIGHTLY_REPO: Kirara02/solaris-record-nightly
+  NIGHTLY_DOMAIN: solaris-record-nightly.kirara-dev.my.id
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      channel: ${{ steps.v.outputs.channel }}
+      base: ${{ steps.v.outputs.base }}
+      build: ${{ steps.v.outputs.build }}
+      sha: ${{ steps.v.outputs.sha }}
+      skip: ${{ steps.v.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: v
+        name: Work out the channel, version and build number
+        env:
+          CHANNEL_INPUT: ${{ inputs.channel }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          skip=false
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            channel=stable
+            tag="$GITHUB_REF_NAME"
+            # A pre-release tag never replaces the stable site.
+            case "$tag" in *-*) skip=true ;; esac
+          elif [ "${CHANNEL_INPUT:-nightly}" = stable ]; then
+            channel=stable
+            tag="${TAG_INPUT:-$(git tag --list 'v*' --sort=-v:refname | grep -v -- - | head -n1)}"
+            if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Stable deploys a release tag such as v1.2.3"
+              exit 1
+            fi
+          else
+            channel=nightly
+          fi
+
+          if [ "$channel" = stable ]; then
+            sha=$(git rev-parse "refs/tags/$tag^{commit}")
+          else
+            sha=$(git rev-parse origin/dev)
+          fi
+          pubspec=$(git show "$sha:pubspec.yaml" | sed -nE 's/^version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
+
+          if [ "$channel" = stable ]; then
+            base="${tag#v}"
+            base="${base%%-*}"
+            if [ "$base" != "$pubspec" ]; then
+              echo "::error::Tag $tag does not match pubspec.yaml version $pubspec"
+              exit 1
+            fi
+          else
+            base="$pubspec"
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+              published=$(curl -fsSL "https://raw.githubusercontent.com/$NIGHTLY_REPO/gh-pages/source-sha.txt" || true)
+              if [ "$published" = "$sha" ]; then
+                echo "dev hasn't moved since the last nightly."
+                skip=true
+              fi
+            fi
+          fi
+
+          if [ "$skip" = false ] && ! git cat-file -e "$sha:web/drift_worker.js"; then
+            echo "::error::This commit predates the web version"
+            exit 1
+          fi
+          {
+            echo "channel=$channel"
+            echo "base=$base"
+            echo "build=$(git rev-list --count "$sha")"
+            echo "sha=$sha"
+            echo "skip=$skip"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    if: needs.version.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: ./.github/actions/flutter-setup
+      - run: >
+          flutter build web --release
+          --build-name=${{ needs.version.outputs.base }}
+          --build-number=${{ needs.version.outputs.build }}
+          --dart-define=CHANNEL=${{ needs.version.outputs.channel }}
+          --dart-define=BUILD_NUMBER=${{ needs.version.outputs.build }}
+      # GitHub Pages answers an unknown path with 404.html; the app's paths
+      # have no files of their own, so it has to be the app.
+      - run: cp build/web/index.html build/web/404.html
+      - uses: actions/upload-pages-artifact@v5
+        if: needs.version.outputs.channel == 'stable'
+        with:
+          path: build/web
+      - uses: actions/upload-artifact@v7
+        if: needs.version.outputs.channel == 'nightly'
+        with:
+          name: web
+          path: build/web
+          retention-days: 1
+
+  stable:
+    needs: [version, build]
+    if: needs.version.outputs.channel == 'stable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  # Runs no project code, so the deploy key never meets a build or a package.
+  nightly:
+    needs: [version, build]
+    if: needs.version.outputs.channel == 'nightly'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: site
+      - name: Push the site to the nightly repository
+        env:
+          DEPLOY_KEY: ${{ secrets.NIGHTLY_WEB_DEPLOY_KEY }}
+          BASE: ${{ needs.version.outputs.base }}
+          BUILD: ${{ needs.version.outputs.build }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::Missing repository secret NIGHTLY_WEB_DEPLOY_KEY (see docs/RELEASING.md)"
+            exit 1
+          fi
+          trap 'rm -f "$RUNNER_TEMP/deploy_key"' EXIT
+          (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy_key")
+          # GitHub's published host key, so the first connection is checked too.
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+
+          cd site
+          echo "$NIGHTLY_DOMAIN" > CNAME
+          touch .nojekyll
+          echo "$SHA" > source-sha.txt
+          # One commit, replaced each time: old builds would only pile up.
+          git init -q -b gh-pages
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "deploy $BASE ($BUILD) from $SHA"
+          git push -q --force "git@github.com:$NIGHTLY_REPO.git" gh-pages
