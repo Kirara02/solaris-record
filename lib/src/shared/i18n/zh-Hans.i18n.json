@@ -689,5 +689,15 @@
     "all": "全部",
     "error": "无法加载敌人。请检查网络连接后重试。",
     "noResults": "没有匹配的敌人"
+  },
+  "webChannel": {
+    "section": "网页版",
+    "current": "当前使用的是{channel}版本",
+    "switchTo": "切换到{channel}版本",
+    "dialogTitle": "打开{channel}版本？",
+    "dialogBody": "每个版本在浏览器中单独保存数据，记录不会随之转移。请先导出备份，然后在另一个网站导入。",
+    "nightlyWarning": "每夜版由尚未发布的代码构建，可能会出问题。",
+    "exportBackup": "导出备份",
+    "open": "打开"
   }
 }

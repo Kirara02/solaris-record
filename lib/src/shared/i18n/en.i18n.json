@@ -695,5 +695,15 @@
     "all": "All",
     "error": "Couldn't load the enemies. Check your connection and try again.",
     "noResults": "No matching enemies"
+  },
+  "webChannel": {
+    "section": "Web version",
+    "current": "You're using the {channel} build",
+    "switchTo": "Switch to {channel}",
+    "dialogTitle": "Open the {channel} version?",
+    "dialogBody": "Each version keeps its own data in your browser, so your records don't move with you. Export a backup first, then import it on the other site.",
+    "nightlyWarning": "Nightly builds come from unreleased code and may break.",
+    "exportBackup": "Export backup",
+    "open": "Open"
   }
 }

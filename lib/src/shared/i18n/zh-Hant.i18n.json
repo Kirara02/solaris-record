@@ -689,5 +689,15 @@
     "all": "全部",
     "error": "無法載入敵人。請檢查網路連線後再試一次。",
     "noResults": "沒有符合的敵人"
+  },
+  "webChannel": {
+    "section": "網頁版",
+    "current": "目前使用的是{channel}版本",
+    "switchTo": "切換到{channel}版本",
+    "dialogTitle": "開啟{channel}版本？",
+    "dialogBody": "每個版本在瀏覽器中分開儲存資料，紀錄不會跟著轉移。請先匯出備份，再到另一個網站匯入。",
+    "nightlyWarning": "每夜版由尚未發布的程式碼建置，可能會出問題。",
+    "exportBackup": "匯出備份",
+    "open": "開啟"
   }
 }

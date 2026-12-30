@@ -13,4 +13,14 @@ class UrlOpener {
       return false;
     }
   }
+
+  /// Like [open], but a browser leaves this page for [uri] instead of opening
+  /// another tab.
+  Future<bool> openHere(Uri uri) async {
+    try {
+      return await launchUrl(uri, webOnlyWindowName: '_self');
+    } on Object {
+      return false;
+    }
+  }
 }

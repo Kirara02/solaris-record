@@ -18,6 +18,7 @@ import '../../update/domain/update_channel.dart';
 import '../../update/domain/update_platform.dart';
 import '../../update/presentation/update_actions.dart';
 import '../../update/presentation/update_dialog.dart';
+import '../../update/presentation/web_channel_section.dart';
 import '../../update/update_providers.dart';
 
 const _repoUrl = 'https://github.com/Kirara02/solaris-record';
@@ -218,6 +219,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     ],
                   ),
                 ],
+                const WebChannelSection(),
                 SettingsSectionHeader(title: t.about.sectionLinks),
                 SettingsGroup(
                   children: [
