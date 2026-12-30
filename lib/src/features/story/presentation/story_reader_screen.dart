@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/layout/window_size.dart';
 import '../../../shared/theme/mornye_icons.dart';
-import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../challenges/presentation/challenge_markup.dart';
 import '../../settings/settings_providers.dart';
 import '../domain/story_models.dart';
@@ -35,31 +35,34 @@ class StoryReaderScreen extends ConsumerWidget {
       body: CustomScrollView(
         slivers: [
           AppSliverHeader(title: story.value?.name ?? '', showBack: true),
-          ...story.when(
-            loading: () => [
-              const SliverFillBody(child: Center(child: AppLoadingIndicator())),
-            ],
-            error: (_, _) => [
-              SliverAdaptivePadding(
-                sliver: SliverToBoxAdapter(
-                  child: ErrorCard(
-                    message: t.story.error,
-                    retryLabel: t.import.retry,
-                    onRetry: () => ref.invalidate(provider),
+          SliverLoadFade(
+            loading: !story.hasValue && !story.hasError,
+            slivers: story.when(
+              loading: () => [
+                const SliverFillBody(child: DelayedLoadingIndicator()),
+              ],
+              error: (_, _) => [
+                SliverAdaptivePadding(
+                  sliver: SliverToBoxAdapter(
+                    child: ErrorCard(
+                      message: t.story.error,
+                      retryLabel: t.import.retry,
+                      onRetry: () => ref.invalidate(provider),
+                    ),
                   ),
                 ),
-              ),
-            ],
-            data: (data) => data == null || data.lineCount == 0
-                ? [
-                    SliverFillBody(
-                      child: EmptyState(
-                        icon: Icons.inbox_outlined,
-                        title: t.story.notFound,
+              ],
+              data: (data) => data == null || data.lineCount == 0
+                  ? [
+                      SliverFillBody(
+                        child: EmptyState(
+                          icon: Icons.inbox_outlined,
+                          title: t.story.notFound,
+                        ),
                       ),
-                    ),
-                  ]
-                : [_body(context, data)],
+                    ]
+                  : [_body(context, data)],
+            ),
           ),
         ],
       ),

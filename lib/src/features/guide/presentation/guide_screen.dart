@@ -7,9 +7,9 @@ import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/layout/window_size.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_choice_chip.dart';
-import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../../info/presentation/item_sections.dart';
 import '../../settings/settings_providers.dart';
@@ -197,12 +197,11 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
           ),
           ValueListenableBuilder<String>(
             valueListenable: _query,
-            builder: (context, query, _) => SliverMainAxisGroup(
+            builder: (context, query, _) => SliverLoadFade(
+              loading: !entries.hasValue && !entries.hasError,
               slivers: entries.when(
                 loading: () => [
-                  const SliverFillBody(
-                    child: Center(child: AppLoadingIndicator()),
-                  ),
+                  const SliverFillBody(child: DelayedLoadingIndicator()),
                 ],
                 error: (_, _) => [
                   SliverAdaptivePadding(

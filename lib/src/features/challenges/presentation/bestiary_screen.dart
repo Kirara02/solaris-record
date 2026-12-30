@@ -7,10 +7,10 @@ import '../../../shared/layout/window_size.dart';
 import '../../../shared/routing/app_routes.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_choice_chip.dart';
-import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../settings/settings_providers.dart';
 import '../challenge_providers.dart';
 import '../domain/challenge_models.dart';
@@ -81,22 +81,25 @@ class _BestiaryScreenState extends ConsumerState<BestiaryScreen> {
                 ),
               ),
             ),
-          ...monsters.when(
-            loading: () => [
-              const SliverFillBody(child: Center(child: AppLoadingIndicator())),
-            ],
-            error: (_, _) => [
-              SliverAdaptivePadding(
-                sliver: SliverToBoxAdapter(
-                  child: ErrorCard(
-                    message: t.bestiary.error,
-                    retryLabel: t.import.retry,
-                    onRetry: () => ref.invalidate(provider),
+          SliverLoadFade(
+            loading: !monsters.hasValue && !monsters.hasError,
+            slivers: monsters.when(
+              loading: () => [
+                const SliverFillBody(child: DelayedLoadingIndicator()),
+              ],
+              error: (_, _) => [
+                SliverAdaptivePadding(
+                  sliver: SliverToBoxAdapter(
+                    child: ErrorCard(
+                      message: t.bestiary.error,
+                      retryLabel: t.import.retry,
+                      onRetry: () => ref.invalidate(provider),
+                    ),
                   ),
                 ),
-              ),
-            ],
-            data: (all) => _content(context, all),
+              ],
+              data: (all) => _content(context, all),
+            ),
           ),
         ],
       ),
@@ -208,8 +211,10 @@ class _BestiaryScreenState extends ConsumerState<BestiaryScreen> {
                   alignment: Alignment.topCenter,
                   child: MonsterTile(
                     monster: m,
-                    onTap: () =>
-                        context.push(AppRoutes.bestiaryMonster(m.id!), extra: m),
+                    onTap: () => context.push(
+                      AppRoutes.bestiaryMonster(m.id!),
+                      extra: m,
+                    ),
                   ),
                 );
               },

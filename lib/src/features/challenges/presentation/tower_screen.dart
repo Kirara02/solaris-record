@@ -10,9 +10,9 @@ import '../../../shared/routing/app_routes.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_card.dart';
-import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../../info/presentation/item_sections.dart';
 import '../challenge_providers.dart';
@@ -57,11 +57,12 @@ class _TowerBodyState extends ConsumerState<_TowerBody> {
   Widget build(BuildContext context) {
     final t = context.t;
     final provider = towerSeasonProvider(widget.season.id, widget.lang);
-    return ref
-        .watch(provider)
-        .when(
-          loading: () =>
-              const SliverFillBody(child: Center(child: AppLoadingIndicator())),
+    final state = ref.watch(provider);
+    return SliverLoadFade(
+      loading: !state.hasValue && !state.hasError,
+      slivers: [
+        state.when(
+          loading: () => const SliverFillBody(child: DelayedLoadingIndicator()),
           error: (_, _) => SliverToBoxAdapter(
             child: ErrorCard(
               message: t.challenges.error,
@@ -113,7 +114,9 @@ class _TowerBodyState extends ConsumerState<_TowerBody> {
               ],
             );
           },
-        );
+        ),
+      ],
+    );
   }
 }
 
