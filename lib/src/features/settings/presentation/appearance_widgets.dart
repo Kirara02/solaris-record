@@ -52,6 +52,9 @@ class MornyeAccentPicker extends StatelessWidget {
             fixedSize: Size.square(size),
             minimumSize: Size.square(size),
             padding: EdgeInsets.zero,
+            // The default 48 target would push seven small swatches past the
+            // edge of a narrow phone.
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           icon: chosen
               ? AdaptiveIcon(Icons.check, size: size * 0.5)
