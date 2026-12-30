@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../data/app_image_cache.dart';
 import '../../../data/providers.dart';
+import '../../../shared/files/save_file.dart';
 import '../presentation/share_card.dart';
 
 final _log = Logger('share');
@@ -37,6 +37,7 @@ Future<void> preloadIcons(
             CachedNetworkImageProvider(
               url,
               cacheManager: AppImageCache.instance,
+              imageRenderMethodForWeb: .HttpGet,
             ),
             context,
           );
@@ -104,7 +105,7 @@ Future<({ShareOutcome outcome, String? name})> deliverPng(
     );
   }
   final downloads = kIsWeb ? null : await getDownloadsDirectory();
-  final saved = await FilePicker.saveFile(
+  final saved = await saveFile(
     fileName: fileName,
     bytes: png,
     initialDirectory: downloads?.path,
@@ -112,5 +113,5 @@ Future<({ShareOutcome outcome, String? name})> deliverPng(
   );
   if (saved == null) return (outcome: ShareOutcome.cancelled, name: null);
   _log.info('Saved image bytes=${png.length}');
-  return (outcome: ShareOutcome.done, name: saved.pathSegments.last);
+  return (outcome: ShareOutcome.done, name: saved);
 }

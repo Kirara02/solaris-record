@@ -18,6 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Wuthering Waves convene tracker.">
 
   <!-- iOS meta tags & icons -->
@@ -31,8 +32,42 @@
 
   <title>Solaris Record</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #101438; }
+    #splash {
+      position: fixed; inset: 0; box-sizing: border-box; padding: 24px;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 16px; text-align: center;
+      font-family: system-ui, sans-serif; color: #e8eaff;
+    }
+    #splash img { width: 96px; height: 96px; border-radius: 22px; }
+    #splash .title { font-size: 1.25rem; font-weight: 600; }
+    #splash .note { font-size: .8rem; opacity: .65; max-width: 28rem; }
+    #splash .spinner {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 3px solid #e8eaff40; border-top-color: #e8eaff;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash .spinner { animation: none; }
+    }
+  </style>
 </head>
 <body>
+  <div id="splash" role="status">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="title">Solaris Record</div>
+    <div class="spinner" aria-hidden="true"></div>
+    <div>Loading…</div>
+    <div class="note">Unofficial fan project, not affiliated with or endorsed by Kuro Games.</div>
+  </div>
+  <script>
+    addEventListener('flutter-first-frame', function () {
+      document.getElementById('splash').remove();
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

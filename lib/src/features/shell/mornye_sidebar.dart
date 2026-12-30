@@ -2,10 +2,28 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../shared/theme/mornye_icons.dart';
 import 'nav_destination.dart';
 import 'rail_brand.dart';
 import 'rail_metrics.dart';
+
+/// A collapsible group of tools in the wide layout's sidebar.
+class SidebarToolGroup {
+  const SidebarToolGroup({
+    required this.header,
+    required this.labels,
+    required this.open,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final Widget header;
+  final List<String> labels;
+  final bool open;
+
+  /// The highlighted row; -1 for none.
+  final int selected;
+  final ValueChanged<int> onSelected;
+}
 
 /// Sidebar content of the Mornye style, replacing the Material rail: brand,
 /// the main destinations, the pull-type group, and the pinned bottom
@@ -24,11 +42,7 @@ class MornyeSidebar extends StatelessWidget {
     required this.groupOpen,
     required this.onSelected,
     required this.onPinnedTap,
-    this.extraHeader,
-    this.extraLabels = const [],
-    this.extraOpen = false,
-    this.extraSelected = -1,
-    this.onExtraSelected,
+    this.extraGroups = const [],
   });
 
   final List<NavDestination> main;
@@ -49,14 +63,8 @@ class MornyeSidebar extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final ValueChanged<int> onPinnedTap;
 
-  /// A second collapsible group under the pull types (the Explore tools):
-  /// its header, row labels, whether it is open, the highlighted row (-1 for
-  /// none) and the tap callback.
-  final Widget? extraHeader;
-  final List<String> extraLabels;
-  final bool extraOpen;
-  final int extraSelected;
-  final ValueChanged<int>? onExtraSelected;
+  /// The collapsible groups of tools under the pull types.
+  final List<SidebarToolGroup> extraGroups;
 
   @override
   Widget build(BuildContext context) {
@@ -77,9 +85,7 @@ class MornyeSidebar extends StatelessWidget {
             children: [
               for (final (i, d) in main.indexed)
                 MornyeSidebarItem(
-                  icon: i == selectedIndex
-                      ? d.selectedIcon
-                      : AdaptiveIcon(d.icon),
+                  icon: i == selectedIndex ? d.selectedIcon : d.icon,
                   label: d.label,
                   selected: i == selectedIndex,
                   onTap: () => onSelected(i),
@@ -93,15 +99,17 @@ class MornyeSidebar extends StatelessWidget {
                     short: true,
                     onTap: () => onSelected(main.length + i),
                   ),
-              ?extraHeader,
-              if (extraHeader != null && extraOpen)
-                for (final (i, label) in extraLabels.indexed)
-                  MornyeSidebarItem(
-                    label: label,
-                    selected: i == extraSelected,
-                    short: true,
-                    onTap: () => onExtraSelected?.call(i),
-                  ),
+              for (final group in extraGroups) ...[
+                group.header,
+                if (group.open)
+                  for (final (i, label) in group.labels.indexed)
+                    MornyeSidebarItem(
+                      label: label,
+                      selected: i == group.selected,
+                      short: true,
+                      onTap: () => group.onSelected(i),
+                    ),
+              ],
             ],
           ),
         ),
@@ -113,9 +121,7 @@ class MornyeSidebar extends StatelessWidget {
               for (final (i, d) in pinned.indexed)
                 MornyeSidebarItem(
                   key: pinnedKeys[i],
-                  icon: i == pinnedSelected
-                      ? d.selectedIcon
-                      : AdaptiveIcon(d.icon),
+                  icon: i == pinnedSelected ? d.selectedIcon : d.icon,
                   label: d.label,
                   selected: i == pinnedSelected,
                   onTap: () => onPinnedTap(i),

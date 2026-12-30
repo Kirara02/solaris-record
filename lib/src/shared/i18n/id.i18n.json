@@ -4,7 +4,8 @@
     "stats": "Convene",
     "settings": "Pengaturan",
     "overview": "Ringkasan",
-    "explore": "Jelajahi"
+    "explore": "Jelajahi",
+    "challenges": "Tantangan"
   },
   "pools": {
     "featuredResonator": "Resonator Unggulan",
@@ -301,6 +302,9 @@
   },
   "data": {
     "title": "Data & penyimpanan",
+    "webReminderTitle": "Ekspor cadangan",
+    "webReminderBody": "Browser bisa menghapus data situs ini. Simpan salinan catatanmu dalam sebuah file.",
+    "webReminderLater": "Ingatkan nanti",
     "sectionCache": "Cache",
     "clearImages": "Hapus cache gambar",
     "clearImagesSubtitle": "Menghapus ikon item yang diunduh",
@@ -596,6 +600,7 @@
     "howTo": "Masukkan kode di dalam game lewat Pengaturan > Kode Tukar."
   },
   "challenges": {
+    "toggleGroup": "Tampilkan atau sembunyikan Tantangan",
     "tower": "Tower of Adversity",
     "whiwa": "Whimpering Wastes",
     "current": "Berjalan",
@@ -684,5 +689,15 @@
     "all": "Semua",
     "error": "Tidak bisa memuat musuh. Periksa koneksi lalu coba lagi.",
     "noResults": "Tidak ada musuh yang cocok"
+  },
+  "webChannel": {
+    "section": "Versi web",
+    "current": "Anda memakai versi {channel}",
+    "switchTo": "Pindah ke {channel}",
+    "dialogTitle": "Buka versi {channel}?",
+    "dialogBody": "Tiap versi menyimpan datanya sendiri di browser, jadi riwayat Anda tidak ikut pindah. Ekspor cadangan dulu, lalu impor di situs satunya.",
+    "nightlyWarning": "Versi nightly dibuat dari kode yang belum dirilis dan bisa bermasalah.",
+    "exportBackup": "Ekspor cadangan",
+    "open": "Buka"
   }
 }

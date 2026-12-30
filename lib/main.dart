@@ -13,9 +13,11 @@ import 'src/data/preferences.dart';
 import 'src/features/settings/settings_providers.dart';
 import 'src/shared/i18n/gen/strings.g.dart';
 import 'src/shared/logging/app_log.dart';
+import 'src/shared/web/url_strategy.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureUrlStrategy();
   await AppLog.init();
   _registerFontLicense();
   _logUncaughtErrors();

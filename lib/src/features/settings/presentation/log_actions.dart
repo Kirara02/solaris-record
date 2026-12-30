@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../shared/files/save_file.dart';
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/logging/app_log.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
@@ -40,7 +40,7 @@ Future<void> exportLogs(BuildContext context, WidgetRef ref) async {
           'ui=${LocaleSettings.currentLocale.languageCode} | '
           'exported=${now.toIso8601String()}',
     );
-    final saved = await FilePicker.saveFile(
+    final saved = await saveFile(
       fileName: 'solaris-record-logs-${_stamp(now)}.txt',
       bytes: utf8.encode(text),
       mimeType: 'text/plain',

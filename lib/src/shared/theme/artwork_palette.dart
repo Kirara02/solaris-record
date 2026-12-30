@@ -60,7 +60,11 @@ Future<ColorScheme?> artworkPalette(
 Future<ui.Image> _decode(String url) {
   final completer = Completer<ui.Image>();
   final stream = ResizeImage(
-    CachedNetworkImageProvider(url, cacheManager: AppImageCache.instance),
+    CachedNetworkImageProvider(
+      url,
+      cacheManager: AppImageCache.instance,
+      imageRenderMethodForWeb: .HttpGet,
+    ),
     width: _sampleSize,
   ).resolve(ImageConfiguration.empty);
   late final ImageStreamListener listener;

@@ -3,10 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/i18n/gen/strings.g.dart';
 import '../../shared/layout/window_size.dart';
-import '../../shared/theme/mornye_icons.dart';
-import 'animated_nav_icons.dart';
+import 'app_destinations.dart';
 import 'compact_shell.dart';
-import 'nav_destination.dart';
 import 'wide_shell.dart';
 
 /// Picks the base layout for the window size: [CompactShell] (bottom bar) on
@@ -29,38 +27,14 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t;
-    // Each tab animates its selected icon when it is chosen. The last
-    // destinations are the ones the wide layout pins to the bottom.
-    final settings = NavDestination(
-      icon: Icons.settings_outlined,
-      selectedIcon: const SpinIcon(child: AdaptiveIcon(Icons.settings)),
-      label: t.nav.settings,
-    );
-    final overview = NavDestination(
-      icon: Icons.dashboard_outlined,
-      selectedIcon: const BouncingIcon(child: AdaptiveIcon(Icons.dashboard)),
-      label: t.nav.overview,
-    );
-    final explore = NavDestination(
-      icon: Icons.explore_outlined,
-      selectedIcon: const BouncingIcon(child: AdaptiveIcon(Icons.explore)),
-      label: t.nav.explore,
-    );
-    // Phones: Overview, Convene (with its pull-type chips), Explore and
-    // Settings. Wide layouts: Overview with the pull types nested under it in
-    // the rail, an Explore group of tools, and Settings pinned at the bottom.
-    final compactDestinations = [
-      overview,
-      NavDestination(
-        icon: Icons.insights_outlined,
-        selectedIcon: const BouncingIcon(child: AdaptiveIcon(Icons.insights)),
-        label: t.nav.stats,
-      ),
-      explore,
-      settings,
-    ];
-    final wideDestinations = [overview, settings];
+    // Phones: Overview, Convene (with its pull-type chips), Challenges,
+    // Explore and Settings. Wide layouts: Overview with the pull types nested
+    // under it in the rail, a Challenges and an Explore group of tools, and
+    // Settings pinned at the bottom. Each tab animates its selected icon when
+    // it is chosen.
+    final destinations = AppDestinations(context.t);
+    final compactDestinations = destinations.all;
+    final wideDestinations = [destinations.overview, destinations.settings];
 
     return LayoutBuilder(
       builder: (context, constraints) {

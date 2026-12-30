@@ -4,7 +4,8 @@
     "stats": "喚取",
     "settings": "設定",
     "overview": "總覽",
-    "explore": "探索"
+    "explore": "探索",
+    "challenges": "挑戰"
   },
   "pools": {
     "featuredResonator": "角色活動喚取",
@@ -301,6 +302,9 @@
   },
   "data": {
     "title": "資料與儲存空間",
+    "webReminderTitle": "匯出備份",
+    "webReminderBody": "瀏覽器可能會刪除本網站的資料。請將紀錄另存一份到檔案中。",
+    "webReminderLater": "稍後提醒",
     "sectionCache": "快取",
     "clearImages": "清除圖片快取",
     "clearImagesSubtitle": "移除已下載的物品圖示",
@@ -596,6 +600,7 @@
     "howTo": "請在遊戲內的設定 > 兌換碼中輸入。"
   },
   "challenges": {
+    "toggleGroup": "顯示或隱藏挑戰",
     "tower": "逆境深塔",
     "whiwa": "千道門扉的異想",
     "current": "進行中",
@@ -684,5 +689,15 @@
     "all": "全部",
     "error": "無法載入敵人。請檢查網路連線後再試一次。",
     "noResults": "沒有符合的敵人"
+  },
+  "webChannel": {
+    "section": "網頁版",
+    "current": "目前使用的是{channel}版本",
+    "switchTo": "切換到{channel}版本",
+    "dialogTitle": "開啟{channel}版本？",
+    "dialogBody": "每個版本在瀏覽器中分開儲存資料，紀錄不會跟著轉移。請先匯出備份，再到另一個網站匯入。",
+    "nightlyWarning": "每夜版由尚未發布的程式碼建置，可能會出問題。",
+    "exportBackup": "匯出備份",
+    "open": "開啟"
   }
 }

@@ -9,10 +9,10 @@ import '../../../shared/layout/window_size.dart';
 import '../../../shared/routing/app_routes.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_choice_chip.dart';
-import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../../settings/settings_providers.dart';
 import '../domain/story_models.dart';
@@ -82,22 +82,25 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
                 ),
               ),
             ),
-          ...index.when(
-            loading: () => [
-              const SliverFillBody(child: Center(child: AppLoadingIndicator())),
-            ],
-            error: (_, _) => [
-              SliverAdaptivePadding(
-                sliver: SliverToBoxAdapter(
-                  child: ErrorCard(
-                    message: t.story.error,
-                    retryLabel: t.import.retry,
-                    onRetry: () => ref.invalidate(provider),
+          SliverLoadFade(
+            loading: !index.hasValue && !index.hasError,
+            slivers: index.when(
+              loading: () => [
+                const SliverFillBody(child: DelayedLoadingIndicator()),
+              ],
+              error: (_, _) => [
+                SliverAdaptivePadding(
+                  sliver: SliverToBoxAdapter(
+                    child: ErrorCard(
+                      message: t.story.error,
+                      retryLabel: t.import.retry,
+                      onRetry: () => ref.invalidate(provider),
+                    ),
                   ),
                 ),
-              ),
-            ],
-            data: (types) => _content(context, types),
+              ],
+              data: (types) => _content(context, types),
+            ),
           ),
         ],
       ),
@@ -109,8 +112,7 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
     if (types.isEmpty) {
       return [SliverFillBody(child: Center(child: Text(t.story.empty)))];
     }
-    final type =
-        types.where((e) => e.id == _typeId).firstOrNull ?? types.first;
+    final type = types.where((e) => e.id == _typeId).firstOrNull ?? types.first;
     return [
       SliverAdaptivePadding(
         clearBottomInset: false,
@@ -167,11 +169,14 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
           final q = query.trim().toLowerCase();
           final groups = [
             for (final g in type.groups)
-              if (_matching(g, q) case final shown when shown.entries.isNotEmpty)
+              if (_matching(g, q) case final shown
+                  when shown.entries.isNotEmpty)
                 shown,
           ];
           if (groups.isEmpty) {
-            return SliverFillBody(child: Center(child: Text(t.story.noResults)));
+            return SliverFillBody(
+              child: Center(child: Text(t.story.noResults)),
+            );
           }
           return SliverAdaptivePadding(
             sliver: SliverMainAxisGroup(
@@ -255,6 +260,7 @@ class _Thumb extends StatelessWidget {
         child: CachedNetworkImage(
           imageUrl: url!,
           cacheManager: AppImageCache.instance,
+          imageRenderMethodForWeb: .HttpGet,
           fit: BoxFit.cover,
           errorWidget: (_, _, _) => fallback,
           placeholder: (_, _) => const SizedBox.shrink(),

@@ -14,6 +14,7 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../challenge_providers.dart';
 import '../domain/challenge_models.dart';
@@ -67,11 +68,12 @@ class _WhiwaBodyState extends ConsumerState<_WhiwaBody> {
     final t = context.t;
     final provider = whiwaSeasonProvider(widget.season.id, widget.lang);
     final wide = MediaQuery.sizeOf(context).width >= _wideAt;
-    return ref
-        .watch(provider)
-        .when(
-          loading: () =>
-              const SliverFillBody(child: Center(child: AppLoadingIndicator())),
+    final state = ref.watch(provider);
+    return SliverLoadFade(
+      loading: !state.hasValue && !state.hasError,
+      slivers: [
+        state.when(
+          loading: () => const SliverFillBody(child: DelayedLoadingIndicator()),
           error: (_, _) => SliverToBoxAdapter(
             child: ErrorCard(
               message: t.challenges.error,
@@ -159,7 +161,9 @@ class _WhiwaBodyState extends ConsumerState<_WhiwaBody> {
               ],
             );
           },
-        );
+        ),
+      ],
+    );
   }
 }
 
@@ -293,6 +297,7 @@ class _LevelCard extends StatelessWidget {
                       children: [
                         CachedNetworkImage(
                           cacheManager: AppImageCache.instance,
+                          imageRenderMethodForWeb: .HttpGet,
                           imageUrl: _scoreImage(s.$1),
                           height: 22,
                           fadeInDuration: Duration.zero,
@@ -342,6 +347,7 @@ class _LevelCard extends StatelessWidget {
                 if (b.iconUrl != null) ...[
                   CachedNetworkImage(
                     cacheManager: AppImageCache.instance,
+                    imageRenderMethodForWeb: .HttpGet,
                     imageUrl: b.iconUrl!,
                     width: 20,
                     height: 20,
@@ -457,6 +463,7 @@ class _TokenTile extends StatelessWidget {
                       ? const SizedBox.shrink()
                       : CachedNetworkImage(
                           cacheManager: AppImageCache.instance,
+                          imageRenderMethodForWeb: .HttpGet,
                           imageUrl: token.iconUrl!,
                           memCacheWidth: 200,
                           fit: BoxFit.contain,
@@ -520,6 +527,7 @@ class _BuffSheet extends ConsumerWidget {
                     ? null
                     : CachedNetworkImage(
                         cacheManager: AppImageCache.instance,
+                        imageRenderMethodForWeb: .HttpGet,
                         imageUrl: buff.iconUrl!,
                         memCacheWidth: 128,
                         fadeInDuration: Duration.zero,

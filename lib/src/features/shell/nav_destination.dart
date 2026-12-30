@@ -8,7 +8,8 @@ class NavDestination {
     required this.label,
   });
 
-  final IconData icon;
+  /// Shown while not selected; takes its size and colour from the [IconTheme].
+  final Widget icon;
 
   /// Shown when selected; wrapped in that tab's icon animation.
   final Widget selectedIcon;

@@ -215,6 +215,7 @@ class MonsterTile extends StatelessWidget {
                               ? const SizedBox.shrink()
                               : CachedNetworkImage(
                                   cacheManager: AppImageCache.instance,
+                                  imageRenderMethodForWeb: .HttpGet,
                                   imageUrl: monster.iconUrl!,
                                   memCacheWidth: 200,
                                   fit: BoxFit.contain,
@@ -244,6 +245,7 @@ class MonsterTile extends StatelessWidget {
                                         ),
                                         child: CachedNetworkImage(
                                           cacheManager: AppImageCache.instance,
+                                          imageRenderMethodForWeb: .HttpGet,
                                           imageUrl: e.iconUrl!,
                                           memCacheWidth: 48,
                                           fadeInDuration: Duration.zero,
@@ -380,6 +382,7 @@ class StatsTable extends StatelessWidget {
                   if (s.iconUrl != null) ...[
                     CachedNetworkImage(
                       cacheManager: AppImageCache.instance,
+                      imageRenderMethodForWeb: .HttpGet,
                       imageUrl: s.iconUrl!,
                       width: 18,
                       height: 18,

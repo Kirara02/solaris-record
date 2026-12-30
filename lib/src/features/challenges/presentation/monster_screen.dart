@@ -16,6 +16,7 @@ import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../../guide/presentation/guide_detail_screen.dart';
 import '../../info/domain/encore_links.dart';
@@ -78,38 +79,41 @@ class MonsterScreen extends ConsumerWidget {
             title: info.value?.name ?? preview?.name ?? '',
             showBack: true,
           ),
-          ...info.when(
-            loading: () => [
-              const SliverFillBody(child: Center(child: AppLoadingIndicator())),
-            ],
-            error: (_, _) => [
-              framed([
-                ErrorCard(
-                  message: t.info.error,
-                  retryLabel: t.import.retry,
-                  onRetry: () => ref.invalidate(provider),
-                ),
-                const SizedBox(height: 16),
-                linkButton,
-              ]),
-            ],
-            data: (data) => data == null
-                ? [
-                    SliverFillBody(
-                      child: EmptyState(
-                        icon: Icons.inbox_outlined,
-                        title: t.info.notFound,
-                        action: linkButton,
+          SliverLoadFade(
+            loading: !info.hasValue && !info.hasError,
+            slivers: info.when(
+              loading: () => [
+                const SliverFillBody(child: DelayedLoadingIndicator()),
+              ],
+              error: (_, _) => [
+                framed([
+                  ErrorCard(
+                    message: t.info.error,
+                    retryLabel: t.import.retry,
+                    onRetry: () => ref.invalidate(provider),
+                  ),
+                  const SizedBox(height: 16),
+                  linkButton,
+                ]),
+              ],
+              data: (data) => data == null
+                  ? [
+                      SliverFillBody(
+                        child: EmptyState(
+                          icon: Icons.inbox_outlined,
+                          title: t.info.notFound,
+                          action: linkButton,
+                        ),
                       ),
-                    ),
-                  ]
-                : [
-                    framed([
-                      _MonsterBody(info: data),
-                      const SizedBox(height: 16),
-                      linkButton,
-                    ]),
-                  ],
+                    ]
+                  : [
+                      framed([
+                        _MonsterBody(info: data),
+                        const SizedBox(height: 16),
+                        linkButton,
+                      ]),
+                    ],
+            ),
           ),
         ],
       ),
@@ -180,6 +184,7 @@ class _MonsterBodyState extends State<_MonsterBody> {
             clipBehavior: Clip.antiAlias,
             child: CachedNetworkImage(
               cacheManager: AppImageCache.instance,
+              imageRenderMethodForWeb: .HttpGet,
               imageUrl: info.iconUrl!,
               fit: BoxFit.contain,
               placeholder: (_, _) => const Center(child: AppLoadingIndicator()),

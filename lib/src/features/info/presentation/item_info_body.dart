@@ -87,6 +87,7 @@ class ItemInfoBody extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: CachedNetworkImage(
               cacheManager: AppImageCache.instance,
+              imageRenderMethodForWeb: .HttpGet,
               imageUrl: info.imageUrl!,
               fit: BoxFit.contain,
               placeholder: (_, _) => const Center(child: AppLoadingIndicator()),

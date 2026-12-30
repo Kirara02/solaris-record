@@ -19,6 +19,8 @@ dependencies:
   file_picker: ^13.1.0
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   flutter_cache_manager: ^3.4.5
   flutter_local_notifications: ^23.0.0
   dynamic_color: ^2.1.0

@@ -4,7 +4,8 @@
     "stats": "喚取",
     "settings": "設定",
     "overview": "概要",
-    "explore": "探索"
+    "explore": "探索",
+    "challenges": "挑戦"
   },
   "pools": {
     "featuredResonator": "限定共鳴者",
@@ -301,6 +302,9 @@
   },
   "data": {
     "title": "データとストレージ",
+    "webReminderTitle": "バックアップを書き出す",
+    "webReminderBody": "ブラウザはこのサイトのデータを削除することがあります。記録のコピーをファイルに保存してください。",
+    "webReminderLater": "後で通知する",
     "sectionCache": "キャッシュ",
     "clearImages": "画像キャッシュを削除",
     "clearImagesSubtitle": "ダウンロード済みのアイテムアイコンを削除します",
@@ -596,6 +600,7 @@
     "howTo": "ゲーム内の設定 > 引き換えコードで入力してください。"
   },
   "challenges": {
+    "toggleGroup": "挑戦の表示・非表示",
     "tower": "逆境深塔",
     "whiwa": "千道の扉の幻想",
     "current": "開催中",
@@ -684,5 +689,15 @@
     "all": "すべて",
     "error": "エネミーを読み込めませんでした。接続を確認して、もう一度お試しください。",
     "noResults": "一致するエネミーがありません"
+  },
+  "webChannel": {
+    "section": "Web版",
+    "current": "現在は{channel}版を使用しています",
+    "switchTo": "{channel}版に切り替える",
+    "dialogTitle": "{channel}版を開きますか？",
+    "dialogBody": "ブラウザのデータはバージョンごとに別々に保存されるため、記録は引き継がれません。先にバックアップを書き出し、移動先のサイトで読み込んでください。",
+    "nightlyWarning": "ナイトリー版は未リリースのコードから作られており、不具合が起きることがあります。",
+    "exportBackup": "バックアップを書き出す",
+    "open": "開く"
   }
 }

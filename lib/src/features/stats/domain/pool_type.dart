@@ -17,6 +17,17 @@ enum PoolType {
 
   final int id;
 
+  /// The name in the pool's URL, e.g. `featured-resonator`.
+  String get slug =>
+      name.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}');
+
+  static PoolType? fromSlug(String slug) {
+    for (final pool in values) {
+      if (pool.slug == slug) return pool;
+    }
+    return null;
+  }
+
   /// Only the featured resonator banner has a 50/50 split; the featured
   /// weapon banner always gives the featured weapon.
   /// Pulls at which a 5★ is guaranteed. The beginner convene is the only

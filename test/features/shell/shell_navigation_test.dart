@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:solaris_record_app/src/features/challenges/presentation/challenges_screen.dart';
 import 'package:solaris_record_app/src/features/shell/animated_nav_icons.dart';
 import 'package:solaris_record_app/src/features/shell/app_shell.dart';
 import 'package:solaris_record_app/src/shared/routing/app_routes.dart';
+import 'package:solaris_record_app/src/shared/widgets/crossed_swords_icon.dart';
 
 import '../../support/app_harness.dart';
 
@@ -11,7 +13,13 @@ double barHeight(WidgetTester tester) =>
 
 void main() {
   test('only the tab roots count as tab screens', () {
-    for (final path in ['/convene', '/settings', '/settings/']) {
+    for (final path in [
+      '/convene',
+      '/challenges',
+      '/explore',
+      '/settings',
+      '/settings/',
+    ]) {
       expect(isTabRoot(path), isTrue, reason: path);
     }
     for (final path in [
@@ -65,6 +73,30 @@ void main() {
     router.go(AppRoutes.appearance);
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(AppShell.tabBarSlotKey), findsNothing);
+    await disposeApp(tester);
+  });
+
+  test('links to the challenge tools under Explore still lead to them', () {
+    for (final (old, now) in [
+      ('/explore/tower', AppRoutes.tower),
+      ('/explore/whiwa/monster/7', AppRoutes.whiwaMonster(7)),
+      ('/explore/matrix', AppRoutes.matrix),
+    ]) {
+      expect(movedRoute(Uri.parse(old)), now);
+    }
+    expect(movedRoute(Uri.parse('/explore/bestiary/monster/7')), isNull);
+    expect(movedRoute(Uri.parse(AppRoutes.tower)), isNull);
+  });
+
+  testWidgets('phone: the Challenges tab lists the three modes', (
+    tester,
+  ) async {
+    await pumpApp(tester, size: const Size(412, 915));
+    await tester.tap(find.byType(CrossedSwordsIcon));
+    await tester.pump(const Duration(seconds: 1));
+    for (final route in [AppRoutes.tower, AppRoutes.whiwa, AppRoutes.matrix]) {
+      expect(find.byKey(ChallengesScreen.tileKey(route)), findsOneWidget);
+    }
     await disposeApp(tester);
   });
 

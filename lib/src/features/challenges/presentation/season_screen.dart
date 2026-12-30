@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/layout/window_size.dart';
-import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../settings/settings_providers.dart';
 import '../domain/challenge_season.dart';
 import 'challenge_widgets.dart';
@@ -56,49 +56,52 @@ class _SeasonScreenState extends ConsumerState<SeasonScreen> {
             // The wide layout's sidebar already leads back.
             showBack: context.windowSize == WindowSize.compact,
           ),
-          ...seasons.when(
-            loading: () => [
-              const SliverFillBody(child: Center(child: AppLoadingIndicator())),
-            ],
-            error: (_, _) => [
-              SliverAdaptivePadding(
-                sliver: SliverToBoxAdapter(
-                  child: ErrorCard(
-                    message: t.challenges.error,
-                    retryLabel: t.import.retry,
-                    onRetry: () => widget.retry(ref, lang),
+          SliverLoadFade(
+            loading: !seasons.hasValue && !seasons.hasError,
+            slivers: seasons.when(
+              loading: () => [
+                const SliverFillBody(child: DelayedLoadingIndicator()),
+              ],
+              error: (_, _) => [
+                SliverAdaptivePadding(
+                  sliver: SliverToBoxAdapter(
+                    child: ErrorCard(
+                      message: t.challenges.error,
+                      retryLabel: t.import.retry,
+                      onRetry: () => widget.retry(ref, lang),
+                    ),
                   ),
                 ),
-              ),
-            ],
-            data: (all) {
-              final selected =
-                  all.where((s) => s.id == _picked).firstOrNull ??
-                  defaultSeason(all, DateTime.now());
-              if (selected == null) {
+              ],
+              data: (all) {
+                final selected =
+                    all.where((s) => s.id == _picked).firstOrNull ??
+                    defaultSeason(all, DateTime.now());
+                if (selected == null) {
+                  return [
+                    SliverFillBody(
+                      child: Center(child: Text(t.challenges.empty)),
+                    ),
+                  ];
+                }
                 return [
-                  SliverFillBody(
-                    child: Center(child: Text(t.challenges.empty)),
+                  SliverAdaptivePadding(
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: SeasonHeader(
+                            season: selected,
+                            seasons: all,
+                            onSelected: (s) => setState(() => _picked = s.id),
+                          ),
+                        ),
+                        widget.body(selected, lang),
+                      ],
+                    ),
                   ),
                 ];
-              }
-              return [
-                SliverAdaptivePadding(
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: SeasonHeader(
-                          season: selected,
-                          seasons: all,
-                          onSelected: (s) => setState(() => _picked = s.id),
-                        ),
-                      ),
-                      widget.body(selected, lang),
-                    ],
-                  ),
-                ),
-              ];
-            },
+              },
+            ),
           ),
         ],
       ),

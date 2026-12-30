@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/i18n/pool_labels.dart';
 import '../../../shared/layout/window_size.dart';
+import '../../../shared/routing/app_routes.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_choice_chip.dart';
@@ -13,6 +16,7 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/horizontal_scroll_area.dart';
 import '../../accounts/accounts_providers.dart';
 import '../../accounts/presentation/account_widgets.dart';
+import '../../backup/presentation/backup_reminder_card.dart';
 import '../../import/presentation/import_dialog.dart';
 import '../../settings/presentation/repair_warning.dart';
 import '../../share/presentation/share_dialog.dart';
@@ -42,7 +46,10 @@ class StatsScreen extends ConsumerWidget {
           icon: Icons.auto_awesome,
           leading: const AppLogo(size: 104),
           title: t.stats.noAccountTitle,
-          body: t.stats.noAccountBody,
+          // A public website says what it is on its first screen.
+          body: kIsWeb
+              ? '${t.stats.noAccountBody}\n\n${t.about.disclaimerBody}'
+              : t.stats.noAccountBody,
           action: AppButton(
             icon: const AdaptiveIcon(Icons.download),
             label: Text(t.stats.goToImport),
@@ -116,8 +123,14 @@ class StatsScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: _PoolSelector(
                 selected: pool,
-                onSelected: ref.read(selectedPoolProvider.notifier).select,
+                onSelected: (pool) => context.go(AppRoutes.pool(pool)),
               ),
+            ),
+          if (pool == null && kIsWeb)
+            const SliverAdaptivePadding(
+              bottom: 0,
+              clearBottomInset: false,
+              sliver: SliverToBoxAdapter(child: BackupReminderCard()),
             ),
           if (pool == null)
             OverviewSlivers(

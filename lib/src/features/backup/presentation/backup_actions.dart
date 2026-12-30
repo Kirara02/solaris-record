@@ -11,8 +11,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../data/providers.dart';
+import '../../../shared/files/save_file.dart';
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
+import '../backup_reminder_providers.dart';
 import '../domain/backup_bundle.dart';
 import '../domain/backup_parser.dart';
 
@@ -42,12 +44,13 @@ Future<void> exportBackup(BuildContext context, WidgetRef ref) async {
       messenger.showMessage(t.data.exportEmpty);
       return;
     }
-    final saved = await FilePicker.saveFile(
+    final saved = await saveFile(
       fileName: 'solaris-record-backup-${_stamp(now)}.json',
       bytes: utf8.encode(bundle.encode()),
       mimeType: 'application/json',
     );
     if (saved == null) return;
+    if (kIsWeb) await ref.read(backupReminderProvider.notifier).exported();
     _log.info(
       'Exported accounts=${bundle.accounts.length} '
       'records=${bundle.recordCount}',

@@ -4,7 +4,8 @@
     "stats": "唤取",
     "settings": "设置",
     "overview": "总览",
-    "explore": "探索"
+    "explore": "探索",
+    "challenges": "挑战"
   },
   "pools": {
     "featuredResonator": "角色活动唤取",
@@ -301,6 +302,9 @@
   },
   "data": {
     "title": "数据与存储",
+    "webReminderTitle": "导出备份",
+    "webReminderBody": "浏览器可能会删除本网站的数据。请将记录另存一份到文件中。",
+    "webReminderLater": "稍后提醒",
     "sectionCache": "缓存",
     "clearImages": "清除图片缓存",
     "clearImagesSubtitle": "移除已下载的物品图标",
@@ -596,6 +600,7 @@
     "howTo": "请在游戏内的设置 > 兑换码中输入。"
   },
   "challenges": {
+    "toggleGroup": "显示或隐藏挑战",
     "tower": "逆境深塔",
     "whiwa": "千道门扉的异想",
     "current": "进行中",
@@ -684,5 +689,15 @@
     "all": "全部",
     "error": "无法加载敌人。请检查网络连接后重试。",
     "noResults": "没有匹配的敌人"
+  },
+  "webChannel": {
+    "section": "网页版",
+    "current": "当前使用的是{channel}版本",
+    "switchTo": "切换到{channel}版本",
+    "dialogTitle": "打开{channel}版本？",
+    "dialogBody": "每个版本在浏览器中单独保存数据，记录不会随之转移。请先导出备份，然后在另一个网站导入。",
+    "nightlyWarning": "每夜版由尚未发布的代码构建，可能会出问题。",
+    "exportBackup": "导出备份",
+    "open": "打开"
   }
 }

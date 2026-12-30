@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/app_image_cache.dart';
+import '../../../shared/files/save_file.dart';
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/layout/app_dialog_route.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -109,6 +109,7 @@ class _ItemGalleryCardState extends State<ItemGalleryCard> {
                 child: _shifted(
                   CachedNetworkImage(
                     cacheManager: AppImageCache.instance,
+                    imageRenderMethodForWeb: .HttpGet,
                     key: ValueKey(url),
                     imageUrl: url,
                     fit: BoxFit.contain,
@@ -257,7 +258,7 @@ class _ImageViewerState extends State<_ImageViewer> {
       final file = await AppImageCache.instance.getSingleFile(widget.url);
       final bytes = await file.readAsBytes();
       final name = widget.url.split('?').first.split('/').last;
-      final saved = await FilePicker.saveFile(
+      final saved = await saveFile(
         fileName: name,
         bytes: Uint8List.fromList(bytes),
         mimeType: 'image/webp',
@@ -296,6 +297,7 @@ class _ImageViewerState extends State<_ImageViewer> {
               maxScale: 6,
               child: CachedNetworkImage(
                 cacheManager: AppImageCache.instance,
+                imageRenderMethodForWeb: .HttpGet,
                 key: ValueKey('${widget.url}#$_nonce'),
                 imageUrl: widget.url,
                 fit: BoxFit.contain,

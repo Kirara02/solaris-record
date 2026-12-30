@@ -25,6 +25,7 @@ final _cupertinoFor = <IconData, IconData>{
   Icons.check: CupertinoIcons.check_mark,
   Icons.timeline: CupertinoIcons.graph_square,
   Icons.sync: CupertinoIcons.arrow_2_circlepath,
+  Icons.swap_horiz: CupertinoIcons.arrow_right_arrow_left,
   Icons.autorenew: CupertinoIcons.arrow_2_squarepath,
   Icons.refresh: CupertinoIcons.refresh,
   Icons.storage_outlined: CupertinoIcons.archivebox,

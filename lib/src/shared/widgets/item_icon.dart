@@ -62,6 +62,7 @@ class ItemIcon extends ConsumerWidget {
           ? placeholder()
           : CachedNetworkImage(
               cacheManager: AppImageCache.instance,
+              imageRenderMethodForWeb: .HttpGet,
               imageUrl: url,
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,

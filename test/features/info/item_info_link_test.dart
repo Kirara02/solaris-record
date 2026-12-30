@@ -23,6 +23,9 @@ class _RecordingOpener implements UrlOpener {
     opened.add(uri);
     return succeeds;
   }
+
+  @override
+  Future<bool> openHere(Uri uri) => open(uri);
 }
 
 const jinhsi = ItemInfo(

@@ -6,12 +6,12 @@ import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/layout/window_size.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/app_sliver_header.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
 import '../../../shared/widgets/emphasized_text.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_card.dart';
+import '../../../shared/widgets/load_fade.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../../info/domain/encore_links.dart';
 import '../../info/domain/item_kind.dart';
@@ -106,34 +106,37 @@ class GuideDetailScreen extends ConsumerWidget {
         slivers: [
           AppSliverHeader(title: title ?? t.guide.title, showBack: true),
           // Loading and the empty state sit in the middle of the body.
-          ...state.when(
-            loading: () => [
-              const SliverFillBody(child: Center(child: AppLoadingIndicator())),
-            ],
-            error: (_, _) => [
-              framed([
-                ErrorCard(
-                  message: t.info.error,
-                  retryLabel: t.import.retry,
-                  onRetry: retry,
-                ),
-                const SizedBox(height: 16),
-                linkButton,
-              ]),
-            ],
-            data: (body) => body == null
-                ? [
-                    SliverFillBody(
-                      child: EmptyState(
-                        icon: Icons.inbox_outlined,
-                        title: t.info.notFound,
-                        action: linkButton,
+          SliverLoadFade(
+            loading: !state.hasValue && !state.hasError,
+            slivers: state.when(
+              loading: () => [
+                const SliverFillBody(child: DelayedLoadingIndicator()),
+              ],
+              error: (_, _) => [
+                framed([
+                  ErrorCard(
+                    message: t.info.error,
+                    retryLabel: t.import.retry,
+                    onRetry: retry,
+                  ),
+                  const SizedBox(height: 16),
+                  linkButton,
+                ]),
+              ],
+              data: (body) => body == null
+                  ? [
+                      SliverFillBody(
+                        child: EmptyState(
+                          icon: Icons.inbox_outlined,
+                          title: t.info.notFound,
+                          action: linkButton,
+                        ),
                       ),
-                    ),
-                  ]
-                : [
-                    framed([body, const SizedBox(height: 16), linkButton]),
-                  ],
+                    ]
+                  : [
+                      framed([body, const SizedBox(height: 16), linkButton]),
+                    ],
+            ),
           ),
         ],
       ),

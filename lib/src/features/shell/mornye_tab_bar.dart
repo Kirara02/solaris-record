@@ -3,7 +3,6 @@ import 'package:liquid_glass_easy/liquid_glass_easy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/theme/haptics.dart';
-import '../../shared/theme/mornye_icons.dart';
 import '../../shared/theme/mornye_theme.dart';
 import '../../shared/widgets/mornye_glass.dart';
 import 'nav_destination.dart';
@@ -529,9 +528,7 @@ class _TabItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              selected
-                  ? destination.selectedIcon
-                  : AdaptiveIcon(destination.icon),
+              selected ? destination.selectedIcon : destination.icon,
               const SizedBox(height: 2),
               Text(
                 destination.label,
