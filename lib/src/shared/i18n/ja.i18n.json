@@ -302,6 +302,9 @@
   },
   "data": {
     "title": "データとストレージ",
+    "webReminderTitle": "バックアップを書き出す",
+    "webReminderBody": "ブラウザはこのサイトのデータを削除することがあります。記録のコピーをファイルに保存してください。",
+    "webReminderLater": "後で通知する",
     "sectionCache": "キャッシュ",
     "clearImages": "画像キャッシュを削除",
     "clearImagesSubtitle": "ダウンロード済みのアイテムアイコンを削除します",

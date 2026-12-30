@@ -302,6 +302,9 @@
   },
   "data": {
     "title": "数据与存储",
+    "webReminderTitle": "导出备份",
+    "webReminderBody": "浏览器可能会删除本网站的数据。请将记录另存一份到文件中。",
+    "webReminderLater": "稍后提醒",
     "sectionCache": "缓存",
     "clearImages": "清除图片缓存",
     "clearImagesSubtitle": "移除已下载的物品图标",

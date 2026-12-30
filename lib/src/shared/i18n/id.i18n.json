@@ -302,6 +302,9 @@
   },
   "data": {
     "title": "Data & penyimpanan",
+    "webReminderTitle": "Ekspor cadangan",
+    "webReminderBody": "Browser bisa menghapus data situs ini. Simpan salinan catatanmu dalam sebuah file.",
+    "webReminderLater": "Ingatkan nanti",
     "sectionCache": "Cache",
     "clearImages": "Hapus cache gambar",
     "clearImagesSubtitle": "Menghapus ikon item yang diunduh",

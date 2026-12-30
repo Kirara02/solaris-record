@@ -306,6 +306,9 @@
   },
   "data": {
     "title": "Data & storage",
+    "webReminderTitle": "Export a backup",
+    "webReminderBody": "Your browser can delete this site's data. Keep a copy of your records in a file.",
+    "webReminderLater": "Remind me later",
     "sectionCache": "Cache",
     "clearImages": "Clear image cache",
     "clearImagesSubtitle": "Removes downloaded item icons",

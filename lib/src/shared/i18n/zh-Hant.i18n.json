@@ -302,6 +302,9 @@
   },
   "data": {
     "title": "資料與儲存空間",
+    "webReminderTitle": "匯出備份",
+    "webReminderBody": "瀏覽器可能會刪除本網站的資料。請將紀錄另存一份到檔案中。",
+    "webReminderLater": "稍後提醒",
     "sectionCache": "快取",
     "clearImages": "清除圖片快取",
     "clearImagesSubtitle": "移除已下載的物品圖示",
