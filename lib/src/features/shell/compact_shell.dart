@@ -1,20 +1,16 @@
-import 'dart:ui';
-
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/routing/app_routes.dart';
 import '../../shared/theme/app_tokens.dart';
-import '../../shared/theme/mornye_icons.dart';
 import '../../shared/theme/mornye_theme.dart';
-import '../../shared/widgets/settings_group.dart';
 import '../settings/settings_providers.dart';
 import '../stats/pool_selection.dart';
 import 'chrome_controller.dart';
+import 'floating_nav_bar.dart';
 import 'mornye_tab_bar.dart';
 import 'nav_destination.dart';
 
@@ -104,12 +100,9 @@ class _CompactShellState extends ConsumerState<CompactShell> {
 
     final showTabBar = isTabRoot(location);
 
-    // The bar paints one tint across the controls and the gesture area, with
-    // no divider above it, as in the Mornye app. With blur it is translucent over a blurred backdrop
-    // and the body extends under it (screens add the bar's height as bottom
-    // padding); without, it is the same colour opaque.
-    final tint = groupColor(context);
-    Widget bar = context.isMornye
+    // Both bars float over the page: the body extends under them and screens
+    // add the bar's height as bottom padding.
+    final Widget bar = context.isMornye
         ? ValueListenableBuilder<bool>(
             valueListenable: _chrome,
             builder: (context, minimized, _) => MornyeTabBar(
@@ -121,38 +114,12 @@ class _CompactShellState extends ConsumerState<CompactShell> {
               level: ref.watch(glassLevelProvider),
             ),
           )
-        : ColoredBox(
-            color: blur ? tint.withValues(alpha: 0.72) : tint,
-            child: SafeArea(
-              top: false,
-              child: M3ENavigationBar(
-                size: M3ENavBarSize.small,
-                autoLayout: false,
-                safeArea: false,
-                padding: EdgeInsets.zero,
-                backgroundColor: Colors.transparent,
-                selectedIndex: index,
-                onDestinationSelected: onSelected,
-                destinations: [
-                  for (final d in destinations)
-                    M3ENavigationBarDestination(
-                      icon: AdaptiveIcon(d.icon),
-                      selectedIcon: d.selectedIcon,
-                      label: d.label,
-                    ),
-                ],
-              ),
-            ),
+        : FloatingNavBar(
+            destinations: destinations,
+            selectedIndex: index,
+            onSelected: onSelected,
+            blur: blur,
           );
-    if (blur && !context.isMornye) {
-      bar = ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          blendMode: BlendMode.src,
-          child: bar,
-        ),
-      );
-    }
 
     return Scaffold(
       extendBody: true,
