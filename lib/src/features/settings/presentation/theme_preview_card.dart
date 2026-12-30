@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/theme/mornye_theme.dart';
 import '../../../shared/widgets/mornye_glass.dart';
 import '../../shell/mornye_tab_bar.dart';
@@ -57,17 +58,17 @@ class ThemePreviewCard extends StatelessWidget {
                 MornyeTabBar(
                   destinations: [
                     NavDestination(
-                      icon: Icons.dashboard_outlined,
+                      icon: const AdaptiveIcon(Icons.dashboard_outlined),
                       selectedIcon: const Icon(Icons.dashboard),
                       label: t.nav.overview,
                     ),
                     NavDestination(
-                      icon: Icons.insights_outlined,
+                      icon: const AdaptiveIcon(Icons.insights_outlined),
                       selectedIcon: const Icon(Icons.insights),
                       label: t.nav.stats,
                     ),
                     NavDestination(
-                      icon: Icons.explore_outlined,
+                      icon: const AdaptiveIcon(Icons.explore_outlined),
                       selectedIcon: const Icon(Icons.explore),
                       label: t.nav.explore,
                     ),

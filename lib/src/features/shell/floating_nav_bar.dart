@@ -6,7 +6,6 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/theme/app_motion.dart';
-import '../../shared/theme/mornye_icons.dart';
 import 'nav_destination.dart';
 
 /// The phone's navigation bar in the Material style: a capsule floating over
@@ -404,7 +403,7 @@ class _NavItemState extends State<_NavItem> {
                         // Keyed so the selected icon's animation plays anew.
                         child: KeyedSubtree(
                           key: ValueKey(widget.selected),
-                          child: widget.selected ? d.selectedIcon : AdaptiveIcon(d.icon),
+                          child: widget.selected ? d.selectedIcon : d.icon,
                         ),
                       ),
                       if (reveal > 0) ...[

@@ -4,7 +4,8 @@
     "stats": "喚取",
     "settings": "設定",
     "overview": "概要",
-    "explore": "探索"
+    "explore": "探索",
+    "challenges": "挑戦"
   },
   "pools": {
     "featuredResonator": "限定共鳴者",
@@ -596,6 +597,7 @@
     "howTo": "ゲーム内の設定 > 引き換えコードで入力してください。"
   },
   "challenges": {
+    "toggleGroup": "挑戦の表示・非表示",
     "tower": "逆境深塔",
     "whiwa": "千道の扉の幻想",
     "current": "開催中",

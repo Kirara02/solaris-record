@@ -4,7 +4,8 @@
     "stats": "Convene",
     "settings": "Pengaturan",
     "overview": "Ringkasan",
-    "explore": "Jelajahi"
+    "explore": "Jelajahi",
+    "challenges": "Tantangan"
   },
   "pools": {
     "featuredResonator": "Resonator Unggulan",
@@ -596,6 +597,7 @@
     "howTo": "Masukkan kode di dalam game lewat Pengaturan > Kode Tukar."
   },
   "challenges": {
+    "toggleGroup": "Tampilkan atau sembunyikan Tantangan",
     "tower": "Tower of Adversity",
     "whiwa": "Whimpering Wastes",
     "current": "Berjalan",

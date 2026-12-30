@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/challenges/domain/challenge_models.dart';
 import '../../features/challenges/presentation/bestiary_screen.dart';
+import '../../features/challenges/presentation/challenges_screen.dart';
 import '../../features/challenges/presentation/matrix_screen.dart';
 import '../../features/challenges/presentation/monster_screen.dart';
 import '../../features/challenges/presentation/tower_screen.dart';
@@ -66,6 +67,7 @@ GoRouter appRouter(Ref ref) {
   final router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: AppRoutes.convene,
+    redirect: (context, state) => movedRoute(state.uri),
     errorPageBuilder: (context, state) => _page(state, const _NotFound()),
     routes: [
       GoRoute(
@@ -95,6 +97,30 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.convene,
                 pageBuilder: (c, s) => _page(s, const StatsScreen()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.challenges,
+                pageBuilder: (c, s) => _page(s, const ChallengesScreen()),
+                routes: [
+                  GoRoute(
+                    path: 'tower',
+                    pageBuilder: (c, s) => _subPage(s, const TowerScreen()),
+                    routes: [_monsterRoute()],
+                  ),
+                  GoRoute(
+                    path: 'whiwa',
+                    pageBuilder: (c, s) => _subPage(s, const WhiwaScreen()),
+                    routes: [_monsterRoute()],
+                  ),
+                  GoRoute(
+                    path: 'matrix',
+                    pageBuilder: (c, s) => _subPage(s, const MatrixScreen()),
+                  ),
+                ],
               ),
             ],
           ),
@@ -142,20 +168,6 @@ GoRouter appRouter(Ref ref) {
                         },
                       ),
                     ],
-                  ),
-                  GoRoute(
-                    path: 'tower',
-                    pageBuilder: (c, s) => _subPage(s, const TowerScreen()),
-                    routes: [_monsterRoute()],
-                  ),
-                  GoRoute(
-                    path: 'whiwa',
-                    pageBuilder: (c, s) => _subPage(s, const WhiwaScreen()),
-                    routes: [_monsterRoute()],
-                  ),
-                  GoRoute(
-                    path: 'matrix',
-                    pageBuilder: (c, s) => _subPage(s, const MatrixScreen()),
                   ),
                   GoRoute(
                     path: 'bestiary',

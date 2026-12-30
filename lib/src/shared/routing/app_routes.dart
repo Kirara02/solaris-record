@@ -1,13 +1,14 @@
 abstract final class AppRoutes {
   static const convene = '/convene';
+  static const challenges = '/challenges';
   static const explore = '/explore';
   static const guide = '/explore/guide';
   static const story = '/explore/story';
   static const team = '/explore/team';
   static const redeem = '/explore/redeem';
-  static const tower = '/explore/tower';
-  static const whiwa = '/explore/whiwa';
-  static const matrix = '/explore/matrix';
+  static const tower = '/challenges/tower';
+  static const whiwa = '/challenges/whiwa';
+  static const matrix = '/challenges/matrix';
   static const bestiary = '/explore/bestiary';
   static const settings = '/settings';
   static const appearance = '/settings/appearance';
@@ -28,13 +29,18 @@ abstract final class AppRoutes {
 
   /// An enemy opened from the Tower of Adversity or Whimpering Wastes; it stays
   /// under that tool so the sidebar keeps it highlighted.
-  static String towerMonster(int id) => '/explore/tower/monster/$id';
-  static String whiwaMonster(int id) => '/explore/whiwa/monster/$id';
+  static String towerMonster(int id) => '/challenges/tower/monster/$id';
+  static String whiwaMonster(int id) => '/challenges/whiwa/monster/$id';
   static String bestiaryMonster(int id) => '/explore/bestiary/monster/$id';
 }
 
 /// Paths of the bottom-bar tabs; every other route is a detail screen.
-const tabRoots = {AppRoutes.convene, AppRoutes.explore, AppRoutes.settings};
+const tabRoots = {
+  AppRoutes.convene,
+  AppRoutes.challenges,
+  AppRoutes.explore,
+  AppRoutes.settings,
+};
 
 /// Whether [location] is a tab's root screen (a trailing slash is ignored).
 bool isTabRoot(String location) {
@@ -42,4 +48,21 @@ bool isTabRoot(String location) {
       ? location.substring(0, location.length - 1)
       : location;
   return tabRoots.contains(path);
+}
+
+/// Where a link to a screen that has moved now leads, or null: the challenge
+/// tools used to live under Explore.
+String? movedRoute(Uri uri) {
+  for (final tool in const [
+    AppRoutes.tower,
+    AppRoutes.whiwa,
+    AppRoutes.matrix,
+  ]) {
+    final old = tool.replaceFirst(AppRoutes.challenges, AppRoutes.explore);
+    if (uri.path == old || uri.path.startsWith('$old/')) {
+      final path = uri.path.replaceFirst(old, tool);
+      return uri.replace(path: path).toString();
+    }
+  }
+  return null;
 }

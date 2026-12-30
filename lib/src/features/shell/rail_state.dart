@@ -15,6 +15,15 @@ class PoolGroupExpanded extends _$PoolGroupExpanded {
   void toggle() => state = !state;
 }
 
+/// Whether the "Challenges" group in the rail is open.
+@Riverpod(keepAlive: true)
+class ChallengesGroupExpanded extends _$ChallengesGroupExpanded {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}
+
 /// Whether the "Explore" group in the rail (the guide lists) is open.
 @Riverpod(keepAlive: true)
 class ExploreGroupExpanded extends _$ExploreGroupExpanded {

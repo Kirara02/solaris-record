@@ -17,9 +17,9 @@ import 'nav_destination.dart';
 /// Phone layout: a bottom navigation bar that only exists on the tab screens.
 /// Detail screens (Appearance, Accounts, ...) use the full height.
 ///
-/// Four tabs: Overview and Convene share the stats branch (the selected pull
-/// type decides which one is showing), Explore and Settings are the next
-/// branches.
+/// Five tabs: Overview and Convene share the stats branch (the selected pull
+/// type decides which one is showing), Challenges, Explore and Settings are
+/// the next branches.
 class CompactShell extends ConsumerStatefulWidget {
   const CompactShell({
     super.key,

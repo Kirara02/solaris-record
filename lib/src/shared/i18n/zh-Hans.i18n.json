@@ -4,7 +4,8 @@
     "stats": "唤取",
     "settings": "设置",
     "overview": "总览",
-    "explore": "探索"
+    "explore": "探索",
+    "challenges": "挑战"
   },
   "pools": {
     "featuredResonator": "角色活动唤取",
@@ -596,6 +597,7 @@
     "howTo": "请在游戏内的设置 > 兑换码中输入。"
   },
   "challenges": {
+    "toggleGroup": "显示或隐藏挑战",
     "tower": "逆境深塔",
     "whiwa": "千道门扉的异想",
     "current": "进行中",

@@ -4,7 +4,8 @@
     "stats": "Convene",
     "settings": "Settings",
     "overview": "Overview",
-    "explore": "Explore"
+    "explore": "Explore",
+    "challenges": "Challenges"
   },
   "pools": {
     "featuredResonator": "Featured Resonator",
@@ -602,6 +603,7 @@
     "howTo": "Enter codes in the game under Settings > Redeem Code."
   },
   "challenges": {
+    "toggleGroup": "Show or hide Challenges",
     "tower": "Tower of Adversity",
     "whiwa": "Whimpering Wastes",
     "current": "Current",

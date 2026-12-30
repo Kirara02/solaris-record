@@ -12,6 +12,7 @@ import '../../shared/routing/app_routes.dart';
 import '../../shared/theme/app_tokens.dart';
 import '../../shared/theme/mornye_icons.dart';
 import '../../shared/theme/mornye_theme.dart';
+import '../../shared/widgets/crossed_swords_icon.dart';
 import '../../shared/widgets/settings_group.dart';
 import '../settings/settings_providers.dart';
 import '../stats/domain/pool_type.dart';
@@ -28,9 +29,10 @@ import 'rail_state.dart';
 ///   collapsible "Pull types" group below it lists the pull types, so the
 ///   Convene screen itself needs no selector.
 /// - Settings is pinned to the bottom, where desktop apps usually keep it (the
-///   pinned destinations' branches are [pinnedBranches]). Explore has no
-///   destination of its own: its tools are a collapsible group in the list,
-///   and the tab's root screen forwards to the Guide.
+///   pinned destinations' branches are [pinnedBranches]). Challenges and
+///   Explore have no destination of their own: their tools are collapsible
+///   groups in the list, and each tab's root screen forwards to its first
+///   tool.
 /// - The rail is always expanded; it has no collapsed mode.
 class WideShell extends ConsumerWidget {
   const WideShell({
@@ -58,15 +60,20 @@ class WideShell extends ConsumerWidget {
   static const mornyePanelInset = 12.0;
   static const mornyePanelWidth = railWidth - 2 * mornyePanelInset;
 
-  /// Branch of each pinned destination (Settings); branch 1, Explore, is only
-  /// reached through the group.
-  static const pinnedBranches = [2];
+  /// Branch of each pinned destination (Settings); branches 1 and 2,
+  /// Challenges and Explore, are only reached through their groups.
+  static const pinnedBranches = [3];
 
   /// Key of the pinned bottom destination.
   static const bottomItemKey = ValueKey('rail-bottom-item');
 
   /// Key of the collapsible "Pull types" header.
   static const poolGroupHeaderKey = ValueKey('rail-pool-group-header');
+
+  /// Key of the collapsible "Challenges" header.
+  static const challengesGroupHeaderKey = ValueKey(
+    'rail-challenges-group-header',
+  );
 
   /// Key of the collapsible "Explore" header.
   static const exploreGroupHeaderKey = ValueKey('rail-explore-group-header');
@@ -80,37 +87,89 @@ class WideShell extends ConsumerWidget {
     final current = shell.currentIndex;
     final groupOpen = ref.watch(poolGroupExpandedProvider);
     final pool = ref.watch(selectedPoolProvider);
-    final exploreOpen = ref.watch(exploreGroupExpandedProvider);
-    // The same tools as the phone's Explore tab.
-    final exploreItems = [
-      (t.explore.guide, AppRoutes.guide),
-      (t.explore.team, AppRoutes.team),
-      (t.explore.story, AppRoutes.story),
-      (t.explore.tower, AppRoutes.tower),
-      (t.explore.whiwa, AppRoutes.whiwa),
-      (t.explore.matrix, AppRoutes.matrix),
-      (t.explore.bestiary, AppRoutes.bestiary),
-      (t.explore.redeem, AppRoutes.redeem),
-    ];
-    final exploreLabels = [for (final e in exploreItems) e.$1];
-    final exploreActive = current == 1
-        ? exploreItems.indexWhere((e) => location.startsWith(e.$2))
-        : -1;
-    // Flat rail indexes: 0 Overview, then the pull types while their group is
-    // open, then the Explore tools while the Explore group is open.
-    final exploreBase = 1 + (groupOpen ? PoolType.values.length : 0);
-    final selectedIndex = current == 0
-        ? railSelectedIndex(branch: 0, groupVisible: groupOpen, pool: pool)
-        : exploreActive >= 0 && exploreOpen
-        ? exploreBase + exploreActive
-        : -1;
 
-    // The Explore list screen is for phones; here the sidebar group does its
-    // job, so land on the first tool.
-    if (current == 1 && location == AppRoutes.explore) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) context.go(AppRoutes.guide);
-      });
+    // The same tools as the phone's Challenges and Explore tabs, one group
+    // each, in the order of their branches (1 and 2).
+    final specs = [
+      (
+        branch: 1,
+        root: AppRoutes.challenges,
+        key: WideShell.challengesGroupHeaderKey,
+        label: t.nav.challenges,
+        icon: const CrossedSwordsIcon(),
+        tooltip: t.challenges.toggleGroup,
+        open: ref.watch(challengesGroupExpandedProvider),
+        toggle: ref.read(challengesGroupExpandedProvider.notifier).toggle,
+        tools: [
+          (t.explore.tower, AppRoutes.tower),
+          (t.explore.whiwa, AppRoutes.whiwa),
+          (t.explore.matrix, AppRoutes.matrix),
+        ],
+      ),
+      (
+        branch: 2,
+        root: AppRoutes.explore,
+        key: WideShell.exploreGroupHeaderKey,
+        label: t.nav.explore,
+        icon: const AdaptiveIcon(Icons.explore_outlined),
+        tooltip: t.explore.toggleGroup,
+        open: ref.watch(exploreGroupExpandedProvider),
+        toggle: ref.read(exploreGroupExpandedProvider.notifier).toggle,
+        tools: [
+          (t.explore.guide, AppRoutes.guide),
+          (t.explore.team, AppRoutes.team),
+          (t.explore.story, AppRoutes.story),
+          (t.explore.bestiary, AppRoutes.bestiary),
+          (t.explore.redeem, AppRoutes.redeem),
+        ],
+      ),
+    ];
+
+    // Flat rail indexes: 0 Overview, then the pull types while their group is
+    // open, then the tools of each open group.
+    var selectedIndex = current == 0
+        ? railSelectedIndex(branch: 0, groupVisible: groupOpen, pool: pool)
+        : -1;
+    var nextIndex = 1 + (groupOpen ? PoolType.values.length : 0);
+    final toolPaths = <String>[];
+    final toolsBase = nextIndex;
+    final groups = <SidebarToolGroup>[];
+    for (final spec in specs) {
+      final active = current == spec.branch
+          ? spec.tools.indexWhere((e) => location.startsWith(e.$2))
+          : -1;
+      if (spec.open) {
+        if (active >= 0) selectedIndex = nextIndex + active;
+        nextIndex += spec.tools.length;
+        toolPaths.addAll([for (final e in spec.tools) e.$2]);
+      }
+      groups.add(
+        SidebarToolGroup(
+          header: PoolGroupHeader(
+            key: spec.key,
+            label: spec.label,
+            icon: spec.icon,
+            activeLabel: !spec.open && active >= 0
+                ? spec.tools[active].$1
+                : null,
+            tooltip: spec.tooltip,
+            open: spec.open,
+            onToggle: spec.toggle,
+          ),
+          labels: [for (final e in spec.tools) e.$1],
+          open: spec.open,
+          selected: active,
+          onSelected: (j) => context.go(spec.tools[j].$2),
+        ),
+      );
+      // A tab's list screen is for phones; here the sidebar group does its
+      // job, so land on the first tool.
+      if (current == spec.branch && location == spec.root) {
+        final first = spec.tools.first.$2;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) context.go(first);
+        });
+      }
     }
 
     final main = destinations.sublist(0, 1);
@@ -120,10 +179,8 @@ class WideShell extends ConsumerWidget {
     void selectBranch(int i) =>
         shell.goBranch(i, initialLocation: i == current);
 
-    void onExploreSelected(int j) => context.go(exploreItems[j].$2);
-
     void onSelected(int i) {
-      if (i >= exploreBase) return onExploreSelected(i - exploreBase);
+      if (i >= toolsBase) return context.go(toolPaths[i - toolsBase]);
       // 0 is Overview; 1.. are the pull types of the open group.
       final selection = i == 0 ? null : PoolType.values[i - 1];
       ref.read(selectedPoolProvider.notifier).select(selection);
@@ -145,21 +202,7 @@ class WideShell extends ConsumerWidget {
                     pool: pool,
                   )
                 : -1,
-            extraHeader: PoolGroupHeader(
-              key: WideShell.exploreGroupHeaderKey,
-              label: t.nav.explore,
-              icon: Icons.explore_outlined,
-              activeLabel: !exploreOpen && exploreActive >= 0
-                  ? exploreLabels[exploreActive]
-                  : null,
-              tooltip: t.explore.toggleGroup,
-              open: exploreOpen,
-              onToggle: ref.read(exploreGroupExpandedProvider.notifier).toggle,
-            ),
-            extraLabels: exploreLabels,
-            extraOpen: exploreOpen,
-            extraSelected: exploreActive,
-            onExtraSelected: onExploreSelected,
+            extraGroups: groups,
             pinnedSelected: WideShell.pinnedBranches.indexOf(current),
             groupHeader: PoolGroupHeader(
               key: WideShell.poolGroupHeaderKey,
@@ -195,7 +238,7 @@ class WideShell extends ConsumerWidget {
                 destinations: [
                   for (final d in main)
                     M3ENavigationRailDestination(
-                      icon: AdaptiveIcon(d.icon),
+                      icon: d.icon,
                       selectedIcon: d.selectedIcon,
                       label: d.label,
                     ),
@@ -223,31 +266,20 @@ class WideShell extends ConsumerWidget {
                       ),
                 ],
               ),
-              M3ENavigationRailSection(
-                header: PoolGroupHeader(
-                  key: WideShell.exploreGroupHeaderKey,
-                  label: t.nav.explore,
-                  icon: Icons.explore_outlined,
-                  activeLabel: !exploreOpen && exploreActive >= 0
-                      ? exploreLabels[exploreActive]
-                      : null,
-                  tooltip: t.explore.toggleGroup,
-                  open: exploreOpen,
-                  onToggle: ref
-                      .read(exploreGroupExpandedProvider.notifier)
-                      .toggle,
+              for (final group in groups)
+                M3ENavigationRailSection(
+                  header: group.header,
+                  destinations: [
+                    if (group.open)
+                      for (final label in group.labels)
+                        M3ENavigationRailDestination(
+                          icon: const SizedBox.shrink(),
+                          label: label,
+                          semanticLabel: label,
+                          short: true,
+                        ),
+                  ],
                 ),
-                destinations: [
-                  if (exploreOpen)
-                    for (final label in exploreLabels)
-                      M3ENavigationRailDestination(
-                        icon: const SizedBox.shrink(),
-                        label: label,
-                        semanticLabel: label,
-                        short: true,
-                      ),
-                ],
-              ),
             ],
             trailing: Column(
               mainAxisSize: MainAxisSize.min,
@@ -327,13 +359,13 @@ class PoolGroupHeader extends StatelessWidget {
     required this.open,
     required this.onToggle,
     this.activeLabel,
-    this.icon = groupIcon,
+    this.icon = const AdaptiveIcon(groupIcon),
   });
 
   final String label;
 
   /// Icon of this group's header (the pull types use [groupIcon]).
-  final IconData icon;
+  final Widget icon;
 
   /// Name of the shown pull type, displayed as a pill while the group is
   /// collapsed and nothing in the list can be highlighted.
@@ -356,6 +388,13 @@ class PoolGroupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final tintedIcon = IconTheme.merge(
+      data: IconThemeData(
+        size: 24,
+        color: activeLabel != null ? scheme.primary : scheme.onSurfaceVariant,
+      ),
+      child: icon,
+    );
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -369,26 +408,14 @@ class PoolGroupHeader extends StatelessWidget {
             builder: (context, constraints) {
               // Too narrow (rail still animating open): just the icon.
               if (constraints.maxWidth < labelMinWidth) {
-                return AdaptiveIcon(
-                  icon,
-                  size: 24,
-                  color: activeLabel != null
-                      ? scheme.primary
-                      : scheme.onSurfaceVariant,
-                );
+                return tintedIcon;
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      AdaptiveIcon(
-                        icon,
-                        size: 24,
-                        color: activeLabel != null
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
-                      ),
+                      tintedIcon,
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -480,9 +507,7 @@ class RailBottomItem extends StatelessWidget {
     final fg = selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
     final icon = IconTheme(
       data: IconThemeData(color: fg, size: 24),
-      child: selected
-          ? destination.selectedIcon
-          : AdaptiveIcon(destination.icon),
+      child: selected ? destination.selectedIcon : destination.icon,
     );
 
     // While the rail animates open the slot is still too narrow for icon +
