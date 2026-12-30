@@ -4,6 +4,29 @@ Release notes, newest first. Each release needs a section headed `## <version>`
 (for example `## 1.0.1`) before its tag is pushed: the release workflow shows
 that section on the GitHub release and fails if it is missing.
 
+## 1.13.0
+
+Solaris Record now runs in the browser, and Challenges has its own tab.
+
+### What's new
+- **Web version.** Use the app at https://solaris-record.kirara-dev.my.id, with a nightly build at https://solaris-record-nightly.kirara-dev.my.id. A button in About switches between the two.
+- **Web data stays in your browser.** Each site keeps its own records, separate from the installed app, and a browser may delete them. Export a backup now and then; the app reminds you. The synced backup folder and in-app updates are not available on the web.
+- **Challenges tab.** Tower of Adversity, Whimpering Wastes and Endstate Matrix moved out of Explore into their own tab and sidebar group.
+- **Floating navigation bar.** On phones, the Material style has a floating bar that names only the selected tab.
+- **See-through header.** On phones, the page shows through the header as you scroll.
+- **Rolling numbers.** The changed digits of pity and pull counts roll to their new value.
+- **Smoother loading.** The guide, challenge and story pages fade in, with no spinner flash on quick loads.
+- **Appearance preview.** It shows the real destinations, with a sidebar on wide windows.
+
+### Fixes
+- **Small text sizes.** Labels that fit no longer scroll inside buttons and tabs.
+- **Accent picker.** The Mornye colors no longer overflow on narrow phones.
+- **Update dialog.** Nightly version numbers fit on a phone.
+
+### Notes
+- Updated packages.
+- The new translations were machine-made and have not been reviewed by native speakers.
+
 ## 1.12.0
 
 You can now choose between stable releases and nightly builds.
