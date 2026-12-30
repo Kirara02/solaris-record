@@ -27,7 +27,7 @@ class _MarqueeTextState extends State<MarqueeText>
   void _sync(double overflow) {
     if (overflow == _overflow) return;
     _overflow = overflow;
-    if (overflow <= 0) {
+    if (overflow <= 0.5) {
       _controller.stop();
       return;
     }
@@ -40,7 +40,11 @@ class _MarqueeTextState extends State<MarqueeText>
 
   @override
   Widget build(BuildContext context) {
-    final style = DefaultTextStyle.of(context).style.merge(widget.style);
+    var style = DefaultTextStyle.of(context).style.merge(widget.style);
+    // What the Text below adds on its own, so that it is measured too.
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
     // LayoutBuilder has no intrinsic sizes, which parents like SegmentedButton
     // ask for. A Stack skips positioned children when measuring, so an
     // invisible RichText supplies the intrinsics and the marquee fills it.
@@ -69,7 +73,11 @@ class _MarqueeTextState extends State<MarqueeText>
       builder: (context, constraints) {
         final painter = TextPainter(
           text: TextSpan(text: widget.text, style: style),
+          // As drawn: a scale below 1 (a small browser font) would otherwise
+          // measure a text that fits as too wide, and set it sliding.
+          textScaler: MediaQuery.textScalerOf(context),
           textDirection: Directionality.of(context),
+          locale: Localizations.maybeLocaleOf(context),
           maxLines: 1,
         )..layout();
         final overflow = painter.width - constraints.maxWidth;
@@ -78,8 +86,15 @@ class _MarqueeTextState extends State<MarqueeText>
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _sync(overflow);
         });
-        if (overflow <= 0) {
-          return Text(widget.text, style: style, textAlign: TextAlign.center);
+        // Under half a pixel is rounding, not hidden text.
+        if (overflow <= 0.5) {
+          return Text(
+            widget.text,
+            style: style,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
+          );
         }
         final travel = overflow / 30 * 1000;
         final total = travel * 2 + 2400;
