@@ -17,6 +17,7 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/item_icon.dart';
 import '../../../shared/widgets/item_name.dart';
 import '../../../shared/widgets/outlined_icon_button.dart';
+import '../../../shared/widgets/rolling_number.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../../../shared/widgets/table_pager.dart';
 import '../../info/presentation/open_item_info.dart';
@@ -215,8 +216,10 @@ class _PityCard extends StatelessWidget {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    RollingNumber(
                       '$value',
+                      // The title tells the 5★ card from the 4★ one.
+                      memoryKey: title,
                       style: text.headlineMedium?.copyWith(
                         color: onContainer,
                         fontWeight: FontWeight.w800,

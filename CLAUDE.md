@@ -45,7 +45,7 @@ Lints that bite: `prefer_relative_imports` and `directives_ordering` (imports mu
 
 Feature-first under `lib/src/`: `features/<name>/{domain,data,presentation}`, plus `data/` (persistence + the central provider wiring) and `shared/` (theme, i18n, routing, layout, widgets). State is Riverpod 3 with `riverpod_generator`: providers are `@riverpod` functions/classes in `*_providers.dart` files with a `part '*.g.dart'`.
 
-Data flow for an import: `features/import/import_controller.dart` parses the URL (`domain/convene_url.dart`), calls `ConveneApi` once per `PoolType` (with a request gap), and hands each page to `ConveneRepository.mergeRecords`. Stats screens never fetch; they watch `recordsProvider(uid, pool)` (a drift stream) and `poolStatsProvider` derives pity/averages/50-50 through the pure functions in `features/stats/domain/pity_calculator.dart` and `overview_stats.dart`.
+Data flow for an import: `features/import/import_controller.dart` parses the URL (`domain/convene_url.dart`), calls `ConveneApi` once per `PoolType` (with a request gap), and hands each page to `ConveneRepository.mergeRecords`. Stats screens never fetch; they watch `recordsProvider(uid, pool)` (a drift stream) and `poolStatsProvider` derives pity/averages/50-50 through the pure functions in `features/stats/domain/pity_calculator.dart` and `overview_stats.dart`. Pity and pull counts are shown with `RollingNumber` (`shared/widgets/`), which remembers the last value per `memoryKey` and rolls the changed digits.
 
 Things that need more than one file to understand:
 

@@ -5,6 +5,7 @@ import '../../../shared/i18n/number_format.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/mornye_theme.dart';
+import '../../../shared/widgets/rolling_number.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../domain/pity_calculator.dart';
 import '../domain/pool_type.dart';
@@ -109,8 +110,9 @@ class StatCard extends StatelessWidget {
                   const SizedBox(width: 6),
                 ],
                 Flexible(
-                  child: Text(
+                  child: RollingNumber(
                     value,
+                    memoryKey: label,
                     style:
                         (dense
                                 ? theme.textTheme.headlineSmall

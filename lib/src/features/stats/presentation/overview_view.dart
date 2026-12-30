@@ -11,6 +11,7 @@ import '../../../shared/theme/mornye_theme.dart';
 import '../../../shared/widgets/app_loading_indicator.dart';
 import '../../../shared/widgets/donut_chart.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/rolling_number.dart';
 import '../../../shared/widgets/settings_group.dart';
 import '../domain/overview_stats.dart';
 import '../stats_providers.dart';
@@ -271,25 +272,23 @@ class _PityBar extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!empty)
-                Text.rich(
-                  TextSpan(
-                    text: '${summary.pity5}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: gold,
-                      fontWeight: FontWeight.w800,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: ' / $hard',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+              if (!empty) ...[
+                RollingNumber(
+                  '${summary.pity5}',
+                  memoryKey: 'overview-${summary.pool.id}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: gold,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
+                Text(
+                  ' / $hard',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 8),
