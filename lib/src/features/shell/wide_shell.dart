@@ -183,8 +183,7 @@ class WideShell extends ConsumerWidget {
       if (i >= toolsBase) return context.go(toolPaths[i - toolsBase]);
       // 0 is Overview; 1.. are the pull types of the open group.
       final selection = i == 0 ? null : PoolType.values[i - 1];
-      ref.read(selectedPoolProvider.notifier).select(selection);
-      shell.goBranch(0, initialLocation: current == 0);
+      context.go(AppRoutes.stats(selection));
     }
 
     final Widget rail = context.isMornye

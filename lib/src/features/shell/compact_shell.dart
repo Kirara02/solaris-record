@@ -85,17 +85,13 @@ class _CompactShellState extends ConsumerState<CompactShell> {
 
     void onSelected(int i) {
       _chrome.expand();
-      final selection = ref.read(selectedPoolProvider.notifier);
       if (i >= 2) {
         navigationShell.goBranch(i - 1, initialLocation: branch == i - 1);
         return;
       }
-      if (i == 0) {
-        selection.select(null);
-      } else {
-        selection.selectConvene();
-      }
-      navigationShell.goBranch(0, initialLocation: branch == 0 && index == i);
+      // The stats branch is told apart by its path, which also selects.
+      final selection = ref.read(selectedPoolProvider.notifier);
+      context.go(AppRoutes.stats(i == 0 ? null : selection.lastPool));
     }
 
     final showTabBar = isTabRoot(location);

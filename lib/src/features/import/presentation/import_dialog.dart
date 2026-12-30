@@ -22,6 +22,7 @@ import '../../accounts/accounts_providers.dart';
 import '../../accounts/presentation/account_widgets.dart';
 import '../../backup/presentation/backup_actions.dart';
 import '../../stats/domain/pool_type.dart';
+import '../../stats/pool_selection.dart';
 import '../domain/convene_api.dart';
 import '../domain/convene_url.dart';
 import '../import_controller.dart';
@@ -636,8 +637,12 @@ class _ResultCard extends StatelessWidget {
             onPressed: () {
               // Capture the router before the dialog's context goes away.
               final router = GoRouter.of(context);
+              // What the stats screen already shows.
+              final path = AppRoutes.stats(
+                ProviderScope.containerOf(context).read(selectedPoolProvider),
+              );
               Navigator.pop(context);
-              router.go(AppRoutes.convene);
+              router.go(path);
             },
           ),
         ],

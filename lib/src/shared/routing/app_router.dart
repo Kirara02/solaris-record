@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -22,6 +24,8 @@ import '../../features/settings/presentation/data_screen.dart';
 import '../../features/settings/presentation/logs_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/shell/app_shell.dart';
+import '../../features/stats/domain/pool_type.dart';
+import '../../features/stats/pool_selection.dart';
 import '../../features/stats/presentation/stats_screen.dart';
 import '../../features/story/presentation/story_reader_screen.dart';
 import '../../features/story/presentation/story_screen.dart';
@@ -66,8 +70,13 @@ GoRouter appRouter(Ref ref) {
   final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final router = GoRouter(
     navigatorKey: rootKey,
-    initialLocation: AppRoutes.convene,
-    redirect: (context, state) => movedRoute(state.uri),
+    initialLocation: AppRoutes.overview,
+    redirect: (context, state) =>
+        statsRedirect(
+          state.uri,
+          ref.read(selectedPoolProvider.notifier).lastPool,
+        ) ??
+        movedRoute(state.uri),
     errorPageBuilder: (context, state) => _page(state, const _NotFound()),
     routes: [
       GoRoute(
@@ -95,8 +104,12 @@ GoRouter appRouter(Ref ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.convene,
-                pageBuilder: (c, s) => _page(s, const StatsScreen()),
+                path: AppRoutes.overview,
+                pageBuilder: (c, s) => _statsPage,
+              ),
+              GoRoute(
+                path: '${AppRoutes.convene}/:pool',
+                pageBuilder: (c, s) => _statsPage,
               ),
             ],
           ),
@@ -237,7 +250,44 @@ GoRouter appRouter(Ref ref) {
     ],
   );
   ref.onDispose(router.dispose);
+  _selectPoolFromUrl(ref, router);
   return router;
+}
+
+/// One page for the overview and every pull type, so moving between them keeps
+/// the screen's state.
+const _statsPage = NoTransitionPage<void>(
+  key: ValueKey('stats'),
+  child: StatsScreen(),
+);
+
+/// Selects what a stats path names whenever the router arrives at one: by a
+/// tap, a link, a reload or back.
+void _selectPoolFromUrl(Ref ref, GoRouter router) {
+  String? seen;
+  void sync() {
+    if (!ref.mounted) return;
+    final path = router.routerDelegate.currentConfiguration.uri.path;
+    // A page pushed on top leaves the path, and so the selection, alone.
+    if (path == seen) return;
+    seen = path;
+    const parent = '${AppRoutes.convene}/';
+    final PoolType? pool;
+    if (path == AppRoutes.overview) {
+      pool = null;
+    } else if (path.startsWith(parent)) {
+      pool = PoolType.fromSlug(path.substring(parent.length));
+    } else {
+      return;
+    }
+    ref.read(selectedPoolProvider.notifier).select(pool);
+  }
+
+  // Deferred: the first route arrives while the widgets are still building,
+  // when a provider may not change.
+  void onRoute() => scheduleMicrotask(sync);
+  router.routerDelegate.addListener(onRoute);
+  ref.onDispose(() => router.routerDelegate.removeListener(onRoute));
 }
 
 class _NotFound extends StatelessWidget {
@@ -247,7 +297,7 @@ class _NotFound extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: Center(
       child: TextButton(
-        onPressed: () => context.go(AppRoutes.convene),
+        onPressed: () => context.go(AppRoutes.overview),
         child: const AdaptiveIcon(Icons.home),
       ),
     ),

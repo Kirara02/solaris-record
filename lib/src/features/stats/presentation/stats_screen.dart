@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/i18n/gen/strings.g.dart';
 import '../../../shared/i18n/pool_labels.dart';
 import '../../../shared/layout/window_size.dart';
+import '../../../shared/routing/app_routes.dart';
 import '../../../shared/theme/mornye_icons.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_choice_chip.dart';
@@ -121,7 +123,7 @@ class StatsScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: _PoolSelector(
                 selected: pool,
-                onSelected: ref.read(selectedPoolProvider.notifier).select,
+                onSelected: (pool) => context.go(AppRoutes.pool(pool)),
               ),
             ),
           if (pool == null && kIsWeb)
