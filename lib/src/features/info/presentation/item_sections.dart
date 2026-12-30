@@ -34,6 +34,7 @@ class GameIcon extends StatelessWidget {
         ? null
         : CachedNetworkImage(
             cacheManager: AppImageCache.instance,
+            imageRenderMethodForWeb: .HttpGet,
             imageUrl: url!,
             memCacheWidth: 128,
             fadeInDuration: Duration.zero,
@@ -302,6 +303,7 @@ class _MaterialTile extends StatelessWidget {
                 ? null
                 : CachedNetworkImage(
                     cacheManager: AppImageCache.instance,
+                    imageRenderMethodForWeb: .HttpGet,
                     imageUrl: material.iconUrl!,
                     memCacheWidth: 160,
                     fadeInDuration: Duration.zero,

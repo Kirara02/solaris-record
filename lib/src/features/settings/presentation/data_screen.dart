@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -87,7 +88,10 @@ class DataScreen extends ConsumerWidget {
   Future<void> _clearImages(BuildContext context, WidgetRef ref) async {
     final t = context.t;
     final messenger = ScaffoldMessenger.of(context);
-    final bytes = ref.read(storageUsageProvider).value?.imageCacheBytes;
+    // A browser keeps its image cache out of the app's reach.
+    final bytes = kIsWeb
+        ? null
+        : ref.read(storageUsageProvider).value?.imageCacheBytes;
     final confirmed = await showConfirmDialog(
       context,
       title: t.data.clearImagesTitle,
@@ -126,7 +130,10 @@ class DataScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final scheme = Theme.of(context).colorScheme;
-    final usage = ref.watch(storageUsageProvider);
+    // Sizes on disk can't be measured in a browser: no storage section there.
+    final usage = kIsWeb
+        ? const AsyncValue<StorageUsage>.loading()
+        : ref.watch(storageUsageProvider);
     String size(int Function(StorageUsage) pick) => usage.maybeWhen(
       data: (u) => formatBytes(pick(u)),
       orElse: () => t.data.calculating,
@@ -141,42 +148,44 @@ class DataScreen extends ConsumerWidget {
           SliverAdaptivePadding(
             sliver: SliverList.list(
               children: [
-                SettingsSectionHeader(title: t.data.sectionUsage),
-                SettingsGroup(
-                  children: [
-                    SettingsItem(
-                      icon: Icons.storage_outlined,
-                      title: t.data.database,
-                      subtitle: usage.whenOrNull(
-                        data: (u) => t.data.databaseDetail(
-                          records: u.records,
-                          accounts: u.accounts,
+                if (!kIsWeb) ...[
+                  SettingsSectionHeader(title: t.data.sectionUsage),
+                  SettingsGroup(
+                    children: [
+                      SettingsItem(
+                        icon: Icons.storage_outlined,
+                        title: t.data.database,
+                        subtitle: usage.whenOrNull(
+                          data: (u) => t.data.databaseDetail(
+                            records: u.records,
+                            accounts: u.accounts,
+                          ),
+                        ),
+                        trailing: Text(
+                          size((u) => u.databaseBytes),
+                          style: valueStyle,
                         ),
                       ),
-                      trailing: Text(
-                        size((u) => u.databaseBytes),
-                        style: valueStyle,
+                      SettingsItem(
+                        icon: Icons.image_outlined,
+                        title: t.data.imageCache,
+                        trailing: Text(
+                          size((u) => u.imageCacheBytes),
+                          style: valueStyle,
+                        ),
                       ),
-                    ),
-                    SettingsItem(
-                      icon: Icons.image_outlined,
-                      title: t.data.imageCache,
-                      trailing: Text(
-                        size((u) => u.imageCacheBytes),
-                        style: valueStyle,
+                      SettingsItem(
+                        icon: Icons.pie_chart_outline,
+                        title: t.data.total,
+                        showDivider: false,
+                        trailing: Text(
+                          size((u) => u.totalBytes),
+                          style: valueStyle?.copyWith(color: scheme.primary),
+                        ),
                       ),
-                    ),
-                    SettingsItem(
-                      icon: Icons.pie_chart_outline,
-                      title: t.data.total,
-                      showDivider: false,
-                      trailing: Text(
-                        size((u) => u.totalBytes),
-                        style: valueStyle?.copyWith(color: scheme.primary),
-                      ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
                 SettingsSectionHeader(title: t.data.sectionBackup),
                 SettingsGroup(
                   children: [

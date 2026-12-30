@@ -184,6 +184,7 @@ class _MonsterBodyState extends State<_MonsterBody> {
             clipBehavior: Clip.antiAlias,
             child: CachedNetworkImage(
               cacheManager: AppImageCache.instance,
+              imageRenderMethodForWeb: .HttpGet,
               imageUrl: info.iconUrl!,
               fit: BoxFit.contain,
               placeholder: (_, _) => const Center(child: AppLoadingIndicator()),

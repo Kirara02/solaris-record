@@ -223,6 +223,7 @@ class _ScoreGrid extends StatelessWidget {
                                   if (scores[i + c].iconUrl != null)
                                     CachedNetworkImage(
                                       cacheManager: AppImageCache.instance,
+                                      imageRenderMethodForWeb: .HttpGet,
                                       imageUrl: scores[i + c].iconUrl!,
                                       height: 40,
                                       fadeInDuration: Duration.zero,
@@ -268,6 +269,7 @@ class _Icon extends StatelessWidget {
           ? null
           : CachedNetworkImage(
               cacheManager: AppImageCache.instance,
+              imageRenderMethodForWeb: .HttpGet,
               imageUrl: url!,
               memCacheWidth: 160,
               fit: BoxFit.contain,
@@ -492,6 +494,7 @@ class _WaveCard extends StatelessWidget {
         ? null
         : CachedNetworkImage(
             cacheManager: AppImageCache.instance,
+            imageRenderMethodForWeb: .HttpGet,
             imageUrl: wave.imageUrl!,
             fit: BoxFit.cover,
             alignment: Alignment.center,
@@ -659,6 +662,7 @@ class _Avatar extends StatelessWidget {
           ? null
           : CachedNetworkImage(
               cacheManager: AppImageCache.instance,
+              imageRenderMethodForWeb: .HttpGet,
               imageUrl: url!,
               memCacheWidth: 160,
               fit: BoxFit.cover,

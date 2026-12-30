@@ -223,6 +223,7 @@ class _FacetIcon extends StatelessWidget {
     ),
     child: CachedNetworkImage(
       cacheManager: AppImageCache.instance,
+      imageRenderMethodForWeb: .HttpGet,
       imageUrl: url,
       memCacheWidth: 64,
       fadeInDuration: Duration.zero,

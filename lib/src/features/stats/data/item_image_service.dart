@@ -1,14 +1,20 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../info/domain/item_kind.dart';
 
 /// Resolves icon URLs for convene items. Resonators come from the official
-/// guide server (needs a lookup); weapon icons live at a URL derived from the
-/// resource id. Both hosts are unofficial for third-party use, so every
+/// guide server (needs a lookup), or from encore.moe's list in a browser, which
+/// the guide server does not let in (no CORS header). Weapon icons live at a
+/// URL derived from the resource id. All hosts are unofficial for third-party use, so every
 /// failure resolves to `null` and the UI falls back to a placeholder.
 class ItemImageService {
-  ItemImageService(this._dio, this._prefs);
+  ItemImageService(this._dio, this._prefs, {this.web = kIsWeb});
+
+  final bool web;
+
+  static const encoreResonators = 'https://api-v2.encore.moe/api/en/character';
 
   static const guideEndpoint =
       'https://guide-server.aki-game.net/introduction/list';
@@ -29,7 +35,7 @@ class ItemImageService {
       case ItemKind.weapon:
         return weaponIconUrl(resourceId);
       case ItemKind.resonator:
-        return _resonatorUrl(resourceId);
+        return web ? _encoreUrl(resourceId) : _resonatorUrl(resourceId);
       case null:
         return null;
     }
@@ -56,6 +62,36 @@ class ItemImageService {
     } on Object {
       // Not cached, so a later attempt can succeed.
       return null;
+    }
+  }
+
+  /// The list every encore.moe lookup is answered from, fetched once.
+  Future<Map<int, String>>? _encoreIcons;
+
+  Future<String?> _encoreUrl(int id) async {
+    final cached = _prefs.getString('$_prefix$id');
+    if (cached != null) return cached;
+    final icons = await (_encoreIcons ??= _fetchEncoreIcons());
+    // An empty answer is a failed one: ask again next time.
+    if (icons.isEmpty) _encoreIcons = null;
+    final url = icons[id];
+    if (url != null) await _prefs.setString('$_prefix$id', url);
+    return url;
+  }
+
+  Future<Map<int, String>> _fetchEncoreIcons() async {
+    try {
+      final response = await _dio.get<dynamic>(encoreResonators);
+      final body = response.data;
+      final list = body is Map ? body['roleList'] : null;
+      if (list is! List) return const {};
+      return {
+        for (final role in list)
+          if (role case {'Id': final int id, 'RoleHeadIcon': final String url})
+            id: url,
+      };
+    } on Object {
+      return const {};
     }
   }
 

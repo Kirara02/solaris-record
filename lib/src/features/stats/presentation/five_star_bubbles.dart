@@ -522,6 +522,7 @@ class _FiveStarCard extends ConsumerWidget {
             for (final url in [?background, ?figure])
               CachedNetworkImage(
                 cacheManager: AppImageCache.instance,
+                imageRenderMethodForWeb: .HttpGet,
                 key: ValueKey(url),
                 imageUrl: url,
                 fit: BoxFit.cover,

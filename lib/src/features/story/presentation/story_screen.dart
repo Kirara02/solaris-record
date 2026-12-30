@@ -260,6 +260,7 @@ class _Thumb extends StatelessWidget {
         child: CachedNetworkImage(
           imageUrl: url!,
           cacheManager: AppImageCache.instance,
+          imageRenderMethodForWeb: .HttpGet,
           fit: BoxFit.cover,
           errorWidget: (_, _, _) => fallback,
           placeholder: (_, _) => const SizedBox.shrink(),

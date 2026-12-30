@@ -81,6 +81,9 @@ class EncoreFallbackFileService extends FileService {
 
 /// The disk cache of every network image. It shares the default store, so
 /// "clear image cache" and the storage figure keep covering it.
+///
+/// Widgets also pass `imageRenderMethodForWeb: .HttpGet`: a browser then
+/// fetches through this cache, so the host fallback applies there too.
 class AppImageCache extends CacheManager {
   AppImageCache._()
     : super(

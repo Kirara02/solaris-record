@@ -37,6 +37,7 @@ class PoolIcon extends StatelessWidget {
       height: size,
       child: CachedNetworkImage(
         cacheManager: AppImageCache.instance,
+        imageRenderMethodForWeb: .HttpGet,
         imageUrl: url,
         memCacheWidth: (size * 3).round(),
         fadeInDuration: Duration.zero,
@@ -64,6 +65,7 @@ class AstriteIcon extends StatelessWidget {
     height: size,
     child: CachedNetworkImage(
       cacheManager: AppImageCache.instance,
+      imageRenderMethodForWeb: .HttpGet,
       imageUrl: _astriteIconUrl,
       memCacheWidth: (size * 3).round(),
       fadeInDuration: Duration.zero,

@@ -621,6 +621,7 @@ class _IconTile extends StatelessWidget {
                       child: CachedNetworkImage(
                         imageUrl: url,
                         cacheManager: AppImageCache.instance,
+                        imageRenderMethodForWeb: .HttpGet,
                         fit: BoxFit.contain,
                         memCacheWidth: 160,
                         placeholder: (_, _) => const SizedBox.shrink(),
@@ -731,6 +732,7 @@ class _SetIcon extends StatelessWidget {
         : CachedNetworkImage(
             imageUrl: url!,
             cacheManager: AppImageCache.instance,
+            imageRenderMethodForWeb: .HttpGet,
             memCacheWidth: 64,
             placeholder: (_, _) => const SizedBox.shrink(),
             errorWidget: (_, _, _) => const AdaptiveIcon(Icons.star, size: 16),

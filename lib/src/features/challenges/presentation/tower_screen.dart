@@ -333,6 +333,7 @@ class _FloorCard extends StatelessWidget {
                 if (stage.backgroundUrl != null)
                   CachedNetworkImage(
                     cacheManager: AppImageCache.instance,
+                    imageRenderMethodForWeb: .HttpGet,
                     imageUrl: stage.backgroundUrl!,
                     fit: BoxFit.cover,
                     fadeInDuration: Duration.zero,

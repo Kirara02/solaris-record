@@ -58,6 +58,7 @@ class GuideCard extends ConsumerWidget {
       }
       return CachedNetworkImage(
         cacheManager: AppImageCache.instance,
+        imageRenderMethodForWeb: .HttpGet,
         imageUrl: url,
         fit: portrait != null || !isResonator ? BoxFit.cover : BoxFit.contain,
         alignment: Alignment.topCenter,
@@ -253,6 +254,7 @@ class _Badge extends StatelessWidget {
       ),
       child: CachedNetworkImage(
         cacheManager: AppImageCache.instance,
+        imageRenderMethodForWeb: .HttpGet,
         imageUrl: url,
         memCacheWidth: 64,
         fadeInDuration: Duration.zero,

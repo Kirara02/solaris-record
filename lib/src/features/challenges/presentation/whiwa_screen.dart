@@ -297,6 +297,7 @@ class _LevelCard extends StatelessWidget {
                       children: [
                         CachedNetworkImage(
                           cacheManager: AppImageCache.instance,
+                          imageRenderMethodForWeb: .HttpGet,
                           imageUrl: _scoreImage(s.$1),
                           height: 22,
                           fadeInDuration: Duration.zero,
@@ -346,6 +347,7 @@ class _LevelCard extends StatelessWidget {
                 if (b.iconUrl != null) ...[
                   CachedNetworkImage(
                     cacheManager: AppImageCache.instance,
+                    imageRenderMethodForWeb: .HttpGet,
                     imageUrl: b.iconUrl!,
                     width: 20,
                     height: 20,
@@ -461,6 +463,7 @@ class _TokenTile extends StatelessWidget {
                       ? const SizedBox.shrink()
                       : CachedNetworkImage(
                           cacheManager: AppImageCache.instance,
+                          imageRenderMethodForWeb: .HttpGet,
                           imageUrl: token.iconUrl!,
                           memCacheWidth: 200,
                           fit: BoxFit.contain,
@@ -524,6 +527,7 @@ class _BuffSheet extends ConsumerWidget {
                     ? null
                     : CachedNetworkImage(
                         cacheManager: AppImageCache.instance,
+                        imageRenderMethodForWeb: .HttpGet,
                         imageUrl: buff.iconUrl!,
                         memCacheWidth: 128,
                         fadeInDuration: Duration.zero,
